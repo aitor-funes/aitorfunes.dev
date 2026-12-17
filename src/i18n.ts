@@ -40,7 +40,7 @@ export const ui = {
   es: {
     locale: 'es-ES',
     ogLocale: 'es_ES',
-    title: 'Aitor Funes · Webs, apps y sistemas para negocios',
+    title: 'Aitor Funes · Webs, apps y sistemas a medida',
     description: 'Webs, aplicaciones y sistemas a medida para negocios: menos trabajo manual, más control y equipos que vuelven a servir.',
     personDescription: 'Desarrollo de webs, aplicaciones y sistemas a medida para negocios: automatización, sistemas propios y reutilización de equipos.',
     knowsAbout: ['Desarrollo web', 'Automatización', 'Autoalojamiento', 'Android', 'Hardware'],
@@ -137,7 +137,7 @@ export const ui = {
   en: {
     locale: 'en-GB',
     ogLocale: 'en_GB',
-    title: 'Aitor Funes · Websites, apps and systems for businesses',
+    title: 'Aitor Funes · Websites, apps and systems, made to measure',
     description: 'Custom websites, apps and systems for businesses: less manual work, more control and old equipment put back to use.',
     personDescription: 'Custom websites, apps and systems for businesses: automation, in-house systems and equipment reuse.',
     knowsAbout: ['Web development', 'Automation', 'Self-hosting', 'Android', 'Hardware'],
