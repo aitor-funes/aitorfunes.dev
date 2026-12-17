@@ -1,0 +1,68 @@
+---
+code: AF-C02
+title: Local AI for Farmacia Espejo
+client: Farmacia Espejo
+env: The pharmacy's own computer
+visual: ai
+status: en producción
+year: "2026"
+stack: [MedGemma, OCR, Local AI, Anonymisation, GDPR]
+summary: "Medical AI that runs on the pharmacy's own computer: it scans documents, anonymises records and checks GDPR compliance without storing any data."
+cover: ../../../assets/proyectos/ia-local-farmacia/cover.png
+coverAlt: "Scanned record with personal data blacked out, a computer running local AI and a GDPR report"
+brief:
+  - "A pharmacy's documents carry health data: they cannot go to an online AI, and doing it by hand is slow."
+  - "A program with medical AI that runs on the pharmacy's own computer: it reads the document, hides personal data and analyses it."
+  - "The pharmacy uses it every day, with no data leaving the computer or being stored."
+span: 1
+size: tall
+placeholder: false
+order: 2
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problem" id="problem">
+Every day, documents and records with health data cross a pharmacy counter, and health data is among the most protected under the GDPR. Using a cloud AI with that information means sending it out, and that is not an option. Doing everything by hand is slow.
+</Chapter>
+
+<Chapter n="02" title="The idea" id="the-idea">
+<Quote>Bring the AI to the pharmacy instead of taking the data to the AI.</Quote>
+
+A program that runs entirely on the local computer, with a model specialised in medicine and pharmacy, and that never keeps what it processes.
+
+<Stats items={[['100 %', 'processed locally'], ['0 B', 'data stored'], ['0', 'external services']]} />
+</Chapter>
+
+<Chapter n="03" title="Architecture" id="architecture">
+<Pipeline
+  label="Local AI system flow"
+  steps={[['Document', 'scanned'], ['OCR', 'image to text'], ['Anonymiser', 'personal data removed'], ['MedGemma', 'local model'], ['GDPR analysis', 'report on screen']]}
+  core={3}
+  note="All on the pharmacy's computer · no connection to external services · nothing is stored"
+/>
+
+- **OCR:** turns scanned documents into text.
+- **Anonymiser:** removes the data that identifies the person from pharmacy records before any analysis.
+- **MedGemma:** Google's AI model specialised in medicine, running locally. It reads the content with medical and pharmaceutical vocabulary.
+- **GDPR analysis:** reviews the information and flags what would need handling to comply with the regulation.
+</Chapter>
+
+<Chapter n="04" title="Key decisions" id="key-decisions">
+<Decisions items={[
+  ['Local before cloud', 'Health data never leaves the computer. It gives up the power of large cloud models and gains what matters more in a pharmacy: the confidence that the information goes nowhere.'],
+  ['A specialised model', 'MedGemma is trained on medical text: it understands active ingredients, dosages and clinical terminology better than a general model of similar size.'],
+  ['No storage', 'Each document is processed in memory and discarded at the end. There is no database to protect because no data is kept.'],
+  ['Anonymise before analysing', 'The model never sees data that identifies anyone: privacy is in the design, not behind a settings checkbox.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): computer it runs on (CPU/GPU, RAM), MedGemma size and OCR engine; a screenshot of the interface with test data */}
+
+<Chapter n="05" title="Result" id="result">
+The system runs at Farmacia Espejo and is used day to day.
+</Chapter>

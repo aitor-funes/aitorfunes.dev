@@ -1,0 +1,135 @@
+---
+import AFMark from './AFMark.astro';
+import { getLang, path, routeOf, section, ui } from '../i18n';
+
+const lang = getLang(Astro);
+const t = ui[lang].nav;
+const route = routeOf(Astro.url.pathname);
+const onHome = route.kind === 'home';
+const other = lang === 'es' ? 'en' : 'es';
+const links = [
+  { id: 'inicio', label: t.inicio },
+  { id: 'sobre', label: t.sobre },
+  { id: 'trabajo', label: t.trabajo },
+  { id: 'servicios', label: t.servicios },
+  { id: 'contacto', label: t.contacto },
+];
+---
+<nav class="nav" aria-label={t.label}>
+  <div class="pill cut">
+    <a class="logo" href={section(lang, 'inicio', onHome)} aria-label={t.home}><AFMark size={13} /></a>
+    {links.map((l, i) => <a href={section(lang, l.id, onHome)} data-nav={l.id} aria-current={onHome && i === 0 ? 'true' : 'false'}>{l.label}</a>)}
+    <button type="button" class="theme" data-theme-toggle data-to-light={ui[lang].theme.toLight} data-to-dark={ui[lang].theme.toDark} aria-label={ui[lang].theme.toLight}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor" /></svg>
+    </button>
+    <a class="lang mono" href={path(other, route)} hreflang={other} lang={other} aria-label={`${ui[lang].switchTo} · ${ui[lang].switchLabel}`} data-lang-switch>{ui[lang].switchTo}</a>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: fixed; top: 16px; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: center;
+    pointer-events: none;
+  }
+  .pill {
+    view-transition-name: nav;
+    pointer-events: auto;
+    --cut: 10px;
+    background-color: rgb(var(--af-surface-rgb) / 0.72);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--af-border);
+  }
+  .pill { display: flex; align-items: center; gap: 2px; padding: 3px; font-size: 13px; }
+  .pill a { padding: 8px 12px; color: var(--af-muted); clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); transition: background 0.25s, color 0.25s; }
+  .pill a:hover { color: var(--af-text); }
+  .pill a[aria-current='true'] { color: var(--af-text); background: rgb(var(--af-text-rgb) / 0.08); }
+  .theme {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; margin-left: 2px; padding: 0;
+    border: 0; border-left: 1px solid var(--af-border); background: none; color: var(--af-muted); cursor: pointer;
+    border-radius: 0; transition: color 0.25s;
+  }
+  .theme:hover { color: var(--af-text); }
+  .theme svg { transition: transform 0.4s; }
+  :global([data-theme='light']) .theme svg { transform: rotate(180deg); }
+  .lang { font-size: 11px; letter-spacing: 0.06em; margin-left: 2px; border-left: 1px solid var(--af-border); }
+  .logo { display: inline-flex; align-items: center; color: var(--af-text) !important; background: none !important; }
+  @media (max-width: 520px) {
+    .pill [data-nav='inicio'] { display: none; }
+  }
+  @media (max-width: 420px) {
+    .pill { font-size: 12px; }
+    .pill [data-nav='inicio'] { display: none; } /* the logo already goes home */
+    .pill a { padding: 10px 7px; }
+  }
+  @media (max-width: 380px) {
+    .pill [data-nav='sobre'] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pill a { transition: none; } }
+</style>
+
+<script>
+  // theme switch: remembers the choice (only this, nothing else is stored) and tells the 3D scene
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const label = () => {
+    if (!toggle) return;
+    const light = root.dataset.theme === 'light';
+    toggle.setAttribute('aria-label', (light ? toggle.dataset.toDark : toggle.dataset.toLight) ?? '');
+  };
+  const apply = (t: 'light' | 'dark', save: boolean) => {
+    const set = () => {
+      root.dataset.theme = t;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f2f2f0' : '#0a0a0b');
+      label();
+      window.dispatchEvent(new CustomEvent('af:theme', { detail: t }));
+    };
+    if (save) { try { localStorage.setItem('af-theme', t); } catch { /* private mode: just this page */ } }
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (doc.startViewTransition && !reduce) doc.startViewTransition(set);
+    else set();
+  };
+  label();
+  toggle?.addEventListener('click', () => apply(root.dataset.theme === 'light' ? 'dark' : 'light', true));
+  // follow the system while the visitor hasn't chosen
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('af-theme'); } catch { /* ignore */ }
+    if (!saved) apply(e.matches ? 'light' : 'dark', false);
+  });
+
+  const ids = ['inicio', 'sobre', 'trabajo', 'servicios', 'contacto'];
+  const navFor: Record<string, string> = {};
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav]');
+  const sections = ids
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  // Active section = the one crossing the line at 45% of the viewport.
+  // Scroll-based (not IntersectionObserver) so it also works inside iframes,
+  // where rootMargin is ignored.
+  let current = '';
+  const setActive = (id: string) => {
+    if (id === current) return;
+    current = id;
+    const active = navFor[id] ?? id;
+    links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === active)));
+  };
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const line = window.innerHeight * 0.45;
+    for (const s of sections) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) return setActive(s.id);
+    }
+  };
+  const schedule = () => {
+    if (!queued) { queued = true; requestAnimationFrame(check); }
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  check();
+</script>

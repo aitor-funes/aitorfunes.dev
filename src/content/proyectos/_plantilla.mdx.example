@@ -1,0 +1,34 @@
+---
+code: AF-P01
+title: Nombre público del proyecto
+status: publicado
+year: "2026"
+stack: [Astro, TypeScript]
+summary: Una línea que explica qué problema resuelve.
+span: 1
+size: tall
+placeholder: false
+order: 1
+# demo: https://...
+# repo: https://github.com/aitor-funes/...
+---
+
+## Problema
+
+Dos líneas.
+
+## Arquitectura
+
+Diagrama + explicación breve.
+
+## Decisiones clave
+
+1. Decisión, y la alternativa descartada.
+
+## Resultado
+
+Captura o vídeo corto, y un dato si lo hay.
+
+## Siguiente paso
+
+Qué viene después.

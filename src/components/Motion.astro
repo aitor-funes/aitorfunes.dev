@@ -1,0 +1,67 @@
+---
+/**
+ * Continuous scroll feel: Lenis smooth scrolling plus a blur/fade on every
+ * [data-reveal] element as it enters from the bottom or leaves at the top.
+ * Everything is off under prefers-reduced-motion.
+ */
+---
+<script>
+  import Lenis from 'lenis';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // filter: blur on many layers is costly on phones: fade + slide only there
+  const useBlur = !window.matchMedia('(pointer: coarse)').matches;
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const last = new WeakMap<HTMLElement, number>();
+
+  const update = () => {
+    const vh = window.innerHeight;
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+      // enter is measured from the element's top, exit from its bottom: a tall block
+      // (a chapter with images) stays sharp while any real part of it is on screen
+      const half = Math.min(r.height, vh * 0.6) / 2;
+      const c = r.top + half;
+      const ce = r.bottom - half;
+      const mode = el.dataset.reveal;
+      const enter = mode === 'exit' || mode === 'out' ? 0 : clamp((c - vh * 0.86) / (vh * 0.2));
+      const exitOnly = el.dataset.reveal === 'exit';
+      const exit = exitOnly
+        ? clamp((vh * 0.7 - ce) / (vh * 0.3))
+        : mode === 'out'
+          ? clamp((vh * 0.1 - ce) / (vh * 0.14)) // sticky blocks sit high: leave them sharp until they really leave
+          : clamp((vh * 0.16 - ce) / (vh * 0.18));
+      const k = Math.max(enter, exit);
+      const q = Math.round(k * 100) / 100;
+      if (last.get(el) === q) continue;
+      last.set(el, q);
+      if (useBlur) el.style.filter = q > 0.01 ? `blur(${(q * 12).toFixed(1)}px)` : '';
+      el.style.opacity = String(1 - q * 0.95);
+      el.style.transform = `translate3d(0, ${(enter * 28 - exit * 12).toFixed(1)}px, 0)`;
+    }
+  };
+
+  if (!reduced) {
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: 0 } });
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis; // used by the terminal's navigation commands
+    const raf = (time: number) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+    lenis.on('scroll', update);
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>
+
+<style is:global>
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+  [data-reveal] { will-change: filter, opacity, transform; }
+  @media (pointer: coarse) { [data-reveal] { will-change: opacity, transform; } }
+  @media (prefers-reduced-motion: reduce) { [data-reveal] { will-change: auto; } }
+</style>

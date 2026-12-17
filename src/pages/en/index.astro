@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PillNav from '../../components/PillNav.astro';
+import Hero from '../../components/Hero.astro';
+import About from '../../components/About.astro';
+import Work from '../../components/Work.astro';
+import Services from '../../components/Services.astro';
+import Contact from '../../components/Contact.astro';
+import Footer from '../../components/Footer.astro';
+import Motion from '../../components/Motion.astro';
+---
+<Base>
+  <PillNav />
+  <Hero />
+  <main id="contenido" class="main">
+    <About />
+    <Work />
+    <Services />
+    <Contact />
+  </main>
+  <Footer />
+  <Motion />
+</Base>
+
+<style>
+  .main { display: flex; flex-direction: column; gap: 180px; padding: 0 24px; }
+  @media (max-width: 640px) { .main { gap: 120px; } }
+</style>

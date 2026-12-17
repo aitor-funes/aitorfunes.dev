@@ -1,0 +1,249 @@
+---
+/**
+ * Case study page, shared by /proyectos/[slug] (es) and /en/projects/[slug] (en).
+ * Routes pass the entry and the next project of the same language.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PillNav from '../components/PillNav.astro';
+import Footer from '../components/Footer.astro';
+import Motion from '../components/Motion.astro';
+import KioskVisual from '../components/case/KioskVisual.astro';
+import AiVisual from '../components/case/AiVisual.astro';
+import LedgerVisual from '../components/case/LedgerVisual.astro';
+import { Image } from 'astro:assets';
+import { servicesFor } from '../services';
+import { getLang, path, section, splitId, ui } from '../i18n';
+
+interface Props { p: CollectionEntry<'proyectos'>; next: CollectionEntry<'proyectos'> | null }
+const { p: entry, next: nextEntry } = Astro.props;
+const lang = getLang(Astro);
+const T = ui[lang];
+const p = { ...entry, id: splitId(entry.id).slug };
+const next = nextEntry ? { ...nextEntry, id: splitId(nextEntry.id).slug } : null;
+const { Content } = await render(entry);
+const { data } = p;
+const related = servicesFor(p.id);
+const statusText = T.case.status[data.status] ?? data.status;
+const vt = (kind: string, id: string) => `view-transition-name: ${kind}-${id}; view-transition-class: morph`;
+const spec: [string, string][] = [
+  [T.case.spec.client, data.client ?? '—'],
+  [T.case.spec.year, data.year ?? '—'],
+  [T.case.spec.status, statusText],
+  ...(data.env ? [[T.case.spec.env, data.env] as [string, string]] : []),
+];
+---
+<Base title={`${data.title} · ${data.code} · Aitor Funes`} description={data.summary}>
+  <PillNav />
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  <div class="bg" aria-hidden="true"></div>
+
+  <main id="contenido" class="case">
+    <header class="hero wide">
+      <span class="ghost mono" aria-hidden="true" style={vt('code', p.id)}>{data.code}</span>
+      <div class="intro">
+        <a class="back mono" href={section(lang, 'trabajo', false)}>{T.case.back}</a>
+        <span class="mono tag"><span class="live" aria-hidden="true"></span>{data.code} · {statusText}</span>
+        <h1 style={vt('title', p.id)}>{data.title}</h1>
+        {data.summary && <p class="lede">{data.summary}</p>}
+        {data.stack.length > 0 && <ul class="stack mono">{data.stack.map((s) => <li class="cut">{s}</li>)}</ul>}
+        {(data.demo || data.repo) && (
+          <div class="links">
+            {data.demo && <a class="btn" href={data.demo}>{T.case.demo}</a>}
+            {data.repo && <a class="btn btn-ghost" href={data.repo}>{T.case.repo}</a>}
+          </div>
+        )}
+      </div>
+      <div class="visual">
+        {data.visual === 'kiosk' && <KioskVisual />}
+        {data.visual === 'ai' && <AiVisual />}
+        {data.visual === 'ledger' && <LedgerVisual />}
+        {!data.visual && data.cover && <Image class="cover" src={data.cover} alt={data.coverAlt ?? ''} widths={[560, 900, 1300]} sizes="(max-width: 860px) 92vw, 560px" format="webp" quality={86} loading="eager" />}
+      </div>
+    </header>
+
+    <dl class="spec wide" style={`--n:${spec.length}`}>
+      {spec.map(([k, v]) => (
+        <div><dt class="mono">{k}</dt><dd>{v}</dd></div>
+      ))}
+    </dl>
+
+    {data.brief && (
+      <section class="brief wide" aria-label={T.case.briefLabel}>
+        {data.brief.map((text, i) => (
+          <div class="b cut"><span class="mono k">{T.case.brief[i]}</span><p>{text}</p></div>
+        ))}
+      </section>
+    )}
+
+    <div class="layout wide">
+      <nav class="toc mono" aria-label={T.case.chapters} data-toc></nav>
+      <article class="prose"><Content /></article>
+    </div>
+
+    <section class="end wide">
+      {next && (
+        <a class="next cut" href={path(lang, { kind: 'case', slug: next.id })} data-reveal>
+          <span class="mono k">{T.case.next}</span>
+          <span class="nt" style={vt('title', next.id)}>{next.data.title}</span>
+          <span class="mono muted">{next.data.code}{next.data.client && ` · ${next.data.client}`}</span>
+          <span class="arrow" aria-hidden="true">→</span>
+          <span class="ghost2 mono" aria-hidden="true" data-code={next.data.code} style={vt('code', next.id)}></span>
+        </a>
+      )}
+      <div class="cta cut" data-reveal>
+        {related.length > 0 && (
+          <div class="rel">
+            <span class="mono k">{T.case.related}</span>
+            <ul class="mono">{related.map((r) => <li><a href={section(lang, 'servicios', false)}>{r.code} · {T.services.items[r.code] ?? r.label}</a></li>)}</ul>
+          </div>
+        )}
+        <p>{T.case.cta}</p>
+        <a class="btn" href={section(lang, 'contacto', false)}>{T.case.ctaBtn}</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <Motion />
+</Base>
+
+<style>
+  .case { position: relative; padding: 128px 24px 0; display: flex; flex-direction: column; gap: 56px; }
+  .wide { width: 100%; max-width: 1180px; margin: 0 auto; }
+
+  /* blueprint floor, like the home scene */
+  .bg {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 55% at 70% 18%, rgb(var(--af-text-rgb) / 0.05), transparent 70%),
+      linear-gradient(var(--af-bg), var(--af-bg));
+  }
+  .bg::before {
+    content: ''; position: absolute; inset: -50%;
+    background-image: linear-gradient(rgb(var(--af-grid-rgb) / 0.22) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--af-grid-rgb) / 0.22) 1px, transparent 1px);
+    background-size: 64px 64px;
+    transform: perspective(900px) rotateX(58deg) translateY(10%);
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 40%, #000 20%, transparent 75%);
+  }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30; }
+  .progress span { display: block; height: 100%; width: 100%; background: var(--af-text); transform-origin: left; transform: scaleX(0); }
+
+  /* header */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; min-height: min(62vh, 560px); }
+  .ghost {
+    position: absolute; left: -0.04em; top: -0.62em; z-index: -1; font-size: clamp(90px, 16vw, 220px); font-weight: 700;
+    letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px var(--af-ghost); white-space: nowrap; user-select: none;
+  }
+  .intro { display: flex; flex-direction: column; gap: 18px; padding-top: 40px; }
+  .back { font-size: 12px; color: var(--af-muted); }
+  .back:hover { color: var(--af-text); }
+  .tag { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: var(--af-muted); }
+  .live { width: 6px; height: 6px; border-radius: 50%; background: var(--af-text); box-shadow: 0 0 8px rgb(var(--af-text-rgb) / 0.5); animation: live 2.4s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: 0.35; } }
+  h1 { margin: 0; font-size: clamp(34px, 5vw, 60px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+  .lede { margin: 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--af-muted); max-width: 46ch; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+  .stack li { --cut: 5px; border: 1px solid var(--af-border); padding: 5px 12px; color: var(--af-muted); background-color: rgb(var(--af-surface-rgb) / 0.6); }
+  .links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .visual { display: flex; justify-content: center; }
+  .visual :global(.cover) { width: 100%; max-width: 580px; height: auto; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.35)); }
+
+  /* plain-language summary */
+  .brief { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .brief .b { --cut: 10px; background-color: var(--af-surface); border: 1px solid var(--af-border); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .brief .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--af-muted); }
+  .brief p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--af-text); }
+  @media (max-width: 860px) { .brief { grid-template-columns: minmax(0, 1fr); } }
+  /* spec sheet */
+  .spec { margin-top: 0; margin-bottom: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-top: 1px solid var(--af-border); border-bottom: 1px solid var(--af-border); }
+  .spec div { padding: 18px 20px 18px 0; display: flex; flex-direction: column; gap: 6px; }
+  .spec div + div { padding-left: 20px; border-left: 1px solid var(--af-border); }
+  .spec dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--af-muted); }
+  .spec dd { margin: 0; font-size: 15px; color: var(--af-text); }
+
+  /* chapters + side index */
+  .layout { display: grid; grid-template-columns: 200px minmax(0, 700px); gap: 72px; justify-content: center; padding-top: 24px; }
+  .toc { position: sticky; top: 120px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  .toc :global(a) { display: flex; gap: 10px; padding: 7px 0 7px 12px; color: var(--af-muted); border-left: 1px solid var(--af-border); transition: color 0.2s, border-color 0.2s; }
+  .toc :global(a:hover) { color: var(--af-text); }
+  .toc :global(a[aria-current='true']) { color: var(--af-text); border-left-color: var(--af-text); }
+  .toc :global(a span) { color: var(--af-faint); }
+  .toc :global(a[aria-current='true'] span) { color: inherit; }
+  .prose { font-size: 18px; line-height: 1.7; color: var(--af-body); min-width: 0; }
+  .prose :global(strong) { color: var(--af-text); font-weight: 500; }
+  .prose :global(a) { text-decoration: underline; }
+  .prose :global(ul) { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .prose :global(ul li) { position: relative; padding-left: 22px; }
+  .prose :global(ul li::before) { content: ''; position: absolute; left: 2px; top: 0.72em; width: 8px; height: 1px; background: var(--af-muted); }
+  .prose :global(img) { border: 1px solid var(--af-border); max-width: 100%; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  .prose :global(code) { font-family: var(--af-font-mono); font-size: 0.9em; }
+
+  /* end */
+  .end { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; padding: 64px 0 120px; }
+  .next {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 28px; min-height: 200px; justify-content: flex-end;
+    --cut: 14px; border: 1px solid var(--af-border); background-color: rgb(var(--af-surface-rgb) / 0.8); transition: border-color 0.25s;
+  }
+  .next:hover { --cut-bd: var(--af-border-strong); border-color: var(--af-border-strong); color: inherit; }
+  .next .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--af-muted); }
+  .nt { font-size: clamp(22px, 2.4vw, 30px); font-weight: 500; letter-spacing: -0.03em; color: var(--af-text); }
+  .next .arrow { position: absolute; top: 24px; right: 26px; font-size: 22px; color: var(--af-muted); transition: transform 0.25s, color 0.25s; }
+  .next:hover .arrow { transform: translateX(6px); color: var(--af-text); }
+  .ghost2 { position: absolute; right: -0.05em; top: 10px; font-size: 88px; font-weight: 700; color: var(--af-ghost); z-index: -0; pointer-events: none; }
+  .ghost2::before { content: attr(data-code); }
+  .next > :not(.ghost2, .arrow) { position: relative; z-index: 1; }
+  .next .arrow { z-index: 1; }
+  .cta { display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 28px; --cut: 14px; border: 1px solid var(--af-border); }
+  .rel { display: flex; flex-direction: column; gap: 8px; margin-bottom: auto; }
+  .rel .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--af-muted); }
+  .rel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .rel a { color: var(--af-muted); }
+  .rel a:hover { color: var(--af-text); }
+  .cta p { margin: 0; font-size: 20px; letter-spacing: -0.02em; color: var(--af-text); }
+  .cta .btn { align-self: flex-start; }
+
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 700px; }
+    .toc { display: none; }
+  }
+  @media (max-width: 860px) {
+    .case { padding-top: 104px; gap: 40px; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; min-height: 0; }
+    .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .spec div:nth-child(n + 3) { border-top: 1px solid var(--af-border); }
+    .end { grid-template-columns: minmax(0, 1fr); padding-bottom: 80px; }
+    .prose { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .live { animation: none; } }
+</style>
+
+<script>
+  // side index from the chapters, with the current one marked; reading progress bar
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  if (toc) {
+    for (const c of chapters) {
+      const a = document.createElement('a');
+      a.href = `#${c.id}`;
+      a.innerHTML = `<span>${c.dataset.chapter}</span>${c.dataset.title}`;
+      toc.append(a);
+    }
+  }
+  const links = Array.from(toc?.querySelectorAll('a') ?? []);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    let active = 0;
+    chapters.forEach((c, i) => { if (c.getBoundingClientRect().top <= line) active = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === active)));
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  update();
+</script>

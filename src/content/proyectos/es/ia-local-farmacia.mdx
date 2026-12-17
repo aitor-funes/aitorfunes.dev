@@ -1,0 +1,70 @@
+---
+code: AF-C02
+title: IA local para Farmacia Espejo
+client: Farmacia Espejo
+env: Equipo local de la farmacia
+visual: ai
+status: en producción
+year: "2026"
+stack: [MedGemma, OCR, IA local, Anonimización, RGPD]
+summary: "IA médica que funciona en el propio equipo de la farmacia: escanea documentos, anonimiza fichas y revisa el RGPD sin guardar datos."
+cover: ../../../assets/proyectos/ia-local-farmacia/cover.png
+coverAlt: "Ficha escaneada con los datos personales tachados, un equipo con IA local y un informe RGPD"
+brief:
+  - "Los documentos de una farmacia llevan datos de salud: no pueden salir a una IA en internet, y a mano es lento."
+  - "Un programa con IA médica que funciona en el propio ordenador: lee el documento, tapa los datos personales y lo analiza."
+  - "La farmacia lo usa en el día a día sin que ningún dato salga del equipo ni quede guardado."
+span: 1
+size: tall
+placeholder: false
+order: 2
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problema">
+En una farmacia pasan cada día por el mostrador documentos y fichas con datos de salud, que son de los más protegidos por el RGPD. Usar una IA en la nube con esa información significa enviarla fuera, y eso no es una opción. Hacerlo todo a mano es lento.
+</Chapter>
+
+<Chapter n="02" title="La idea">
+<Quote>Llevar la IA a la farmacia en lugar de llevar los datos a la IA.</Quote>
+
+Un programa que funciona entero en el equipo local, con un modelo especializado en medicina y farmacia, y que nunca guarda lo que procesa.
+
+<Stats items={[['100 %', 'procesado en local'], ['0 B', 'datos guardados'], ['0', 'servicios externos']]} />
+</Chapter>
+
+<Chapter n="03" title="Arquitectura">
+<Pipeline
+  label="Flujo del sistema de IA local"
+  steps={[['Documento', 'escaneado'], ['OCR', 'imagen a texto'], ['Anonimizador', 'sin datos personales'], ['MedGemma', 'modelo local'], ['Análisis RGPD', 'informe en pantalla']]}
+  core={3}
+  note="Todo en el equipo de la farmacia · sin conexión a servicios externos · nada se guarda"
+/>
+
+- **OCR:** convierte en texto los documentos escaneados.
+- **Anonimizador:** quita de las fichas farmacéuticas los datos que identifican a la persona antes de cualquier análisis.
+- **MedGemma:** el modelo de IA de Google especializado en medicina, ejecutado en local. Interpreta el contenido con vocabulario médico y farmacéutico.
+- **Análisis RGPD:** revisa la información y señala lo que habría que tratar para cumplir la normativa.
+</Chapter>
+
+<Chapter n="04" title="Decisiones clave">
+<Decisions items={[
+  ['Local antes que la nube', 'Los datos de salud no salen del equipo. Se pierde la potencia de los modelos grandes en la nube y se gana algo que en una farmacia pesa más: la confianza de que la información no viaja a ningún sitio.'],
+  ['Un modelo especializado', 'MedGemma está entrenado con texto médico: entiende principios activos, posologías y terminología clínica mejor que un modelo generalista de tamaño parecido.'],
+  ['Sin almacenamiento', 'Cada documento se procesa en memoria y se descarta al terminar. No hay base de datos que proteger porque no hay datos guardados.'],
+  ['Anonimizar antes de analizar', 'El modelo nunca ve datos que identifiquen a nadie: la privacidad está en el diseño, no depende de una casilla de configuración.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): equipo donde corre (CPU/GPU, RAM), tamaño de MedGemma usado y motor OCR; una captura de la interfaz con datos de prueba */}
+
+<Chapter n="05" title="Resultado">
+El sistema funciona en Farmacia Espejo y se usa en el día a día.
+</Chapter>
+
+{/* TODO(Aitor): <Chapter n="06" title="Siguiente paso"> qué viene después (si hay algo previsto) </Chapter> */}

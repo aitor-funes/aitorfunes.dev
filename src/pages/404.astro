@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="404 · Señal perdida · Aitor Funes">
+  <main id="contenido" class="lost dots">
+    <img class="emblem em-dark" src="/emblem/af-01.svg" alt="Emblema AF-01" width="160" height="194" />
+    <img class="emblem em-light" src="/emblem/af-01-claro.svg" alt="Emblema AF-01" width="160" height="194" />
+    <h1 class="mono">404 · SEÑAL PERDIDA</h1>
+    <p class="muted">Esta ruta no existe o se ha movido.</p>
+    <a class="btn" href="/">Volver al inicio</a>
+  </main>
+</Base>
+
+<style>
+  .lost { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+  .emblem { width: 160px; height: auto; margin-bottom: 8px; }
+  .em-light, :global([data-theme='light']) .em-dark { display: none; }
+  :global([data-theme='light']) .em-light { display: block; }
+  h1 { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: 0.08em; }
+  p { margin: 0 0 8px; }
+</style>

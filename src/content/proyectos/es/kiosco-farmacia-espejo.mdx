@@ -1,0 +1,65 @@
+---
+code: AF-C01
+title: Kiosco táctil de Farmacia Espejo
+client: Farmacia Espejo
+env: Pantalla táctil en la farmacia
+visual: kiosk
+status: en producción
+year: "2026"
+stack: [HTML, CSS, JavaScript, Modo kiosco, Pantalla táctil]
+summary: Un carrusel de anuncios convertido en un kiosco táctil de ventas y fidelización, en uso en la farmacia.
+cover: ../../../assets/proyectos/kiosco-farmacia-espejo/cover.png
+coverAlt: "Kiosco táctil de pie con la pantalla de bienvenida de Farmacia Espejo: oferta, tarjeta cliente y botón para empezar"
+brief:
+  - "La farmacia quería una pantalla con anuncios en bucle: se mira unos segundos y no aporta nada más."
+  - "La convertí en un kiosco táctil donde el cliente consulta ofertas y productos mientras espera."
+  - "Está instalado en Farmacia Espejo y lo usan sus clientes cada día."
+span: 1
+size: tall
+placeholder: false
+order: 1
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problema">
+La farmacia quería una pantalla táctil para mostrar publicidad en bucle. Un carrusel se mira unos segundos y se olvida: no vende, no responde a nada y no da ningún motivo para volver.
+</Chapter>
+
+<Chapter n="02" title="Propuesta">
+Les presenté otra idea para la misma pantalla.
+
+<Quote>De cartel a punto de venta: una pantalla que el cliente puede tocar.</Quote>
+
+El cliente consulta productos y promociones y descubre lo que ofrece la farmacia mientras espera. La pantalla pasa de ser un cartel a ser un punto de venta y de fidelización.
+</Chapter>
+
+<Chapter n="03" title="Cómo funciona">
+<Pipeline
+  label="Funcionamiento del kiosco"
+  steps={[['Reposo', 'promociones en bucle'], ['Toque', 'el cliente entra'], ['Navegación', 'productos y ofertas'], ['Acción', 'venta o fidelización'], ['Vuelta', 'reposo si nadie la usa']]}
+  core={3}
+  note="Web a pantalla completa en el navegador, en modo kiosco"
+/>
+
+Es una aplicación web (HTML, CSS y JavaScript) que se ejecuta a pantalla completa en modo kiosco: sin barras, sin poder salir de la aplicación y con vuelta automática a la pantalla de reposo cuando nadie la usa.
+</Chapter>
+
+<Chapter n="04" title="Decisiones clave">
+<Decisions items={[
+  ['Web en lugar de app nativa', 'Se actualiza sin tocar el equipo y funciona en cualquier pantalla con navegador. Una app nativa ataba el proyecto a un hardware concreto.'],
+  ['El reposo sigue siendo publicidad', 'La idea original de la farmacia no se pierde: el carrusel es ahora la pantalla de espera del kiosco.'],
+  ['Pensado para tocar en un mostrador', 'Objetivos grandes, pocos pasos y textos cortos, para alguien que está de pie y con prisa.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): añade 1–2 fotos del kiosco en la farmacia (public/proyectos/kiosco-*.jpg) y, si lo tienes, un dato de uso */}
+
+<Chapter n="05" title="Resultado">
+El kiosco está instalado en Farmacia Espejo y lo usan sus clientes.
+</Chapter>
+
+{/* TODO(Aitor): <Chapter n="06" title="Siguiente paso"> qué viene después (si hay algo previsto) </Chapter> */}

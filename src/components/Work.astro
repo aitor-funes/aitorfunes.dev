@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import { getLang, path, splitId, ui } from '../i18n';
+import { Image } from 'astro:assets';
+
+const lang = getLang(Astro);
+const t = ui[lang];
+const proyectos = (await getCollection('proyectos', ({ id, data }) => !data.hidden && splitId(id).lang === lang))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({ ...p, id: splitId(p.id).slug }));
+---
+<section id="trabajo" class="work wide">
+  <div class="intro col" data-reveal>
+    <h2 class="h2">{t.work.title}</h2>
+    <p class="muted">{t.work.intro}</p>
+  </div>
+  <div class="grid">
+    {proyectos.map(({ id, data }) => (
+      <a
+        data-reveal
+        class:list={['card', 'cut', `span-${data.span}`, data.size, { 'has-cover': data.cover }]}
+        href={data.placeholder ? '#contacto' : path(lang, { kind: 'case', slug: id })}
+      >
+        <span class="scan" aria-hidden="true"></span>
+        <span class="code mono" aria-hidden="true" style={data.placeholder ? undefined : `view-transition-name: code-${id}; view-transition-class: morph`}>{data.code}</span>
+        <span class="arrow cut" aria-hidden="true">↗</span>
+        {data.cover && <Image class="cover" src={data.cover} alt="" widths={[400, 700]} sizes="(max-width: 760px) 90vw, 560px" format="webp" quality={82} />}
+        <span class="status mono small"><span class="dot" aria-hidden="true"></span>{t.case.status[data.status] ?? data.status}</span>
+        <span class="meta">
+          <span class="mono muted small">{data.code}{data.client && ` · ${data.client}`}{data.year && ` · ${data.year}`}</span>
+          <h3 class="name" style={data.placeholder ? undefined : `view-transition-name: title-${id}; view-transition-class: morph`}>{data.title}</h3>
+          {data.summary && <span class="summary muted">{data.summary}</span>}
+          {data.stack.length > 0 && <span class="stack mono">{data.stack.slice(0, 4).map((t) => <span class="cut">{t}</span>)}</span>}
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .work { display: flex; flex-direction: column; gap: 48px; }
+  .intro { display: flex; flex-direction: column; gap: 16px; text-align: center; }
+  .intro p { margin: 0; font-size: 17px; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    backdrop-filter: blur(6px);
+    position: relative; overflow: hidden; display: block;
+    --cut: 14px;
+    border: 1px solid var(--af-border); background-color: rgb(var(--af-surface-rgb) / 0.82);
+    transition: border-color 0.2s;
+  }
+  .card:hover { --cut-bd: var(--af-border-strong); color: var(--af-text); border-color: var(--af-border-strong); }
+  .card:hover .arrow { color: var(--af-accent-text); }
+  .span-1 { grid-column: span 1; } .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; }
+  .tall { height: 420px; } .short { height: 360px; }
+  .scan { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgb(var(--af-text-rgb) / 0.025) 0 1px, transparent 1px 5px); }
+  .code { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 700; letter-spacing: 0.04em; color: var(--af-ghost); white-space: nowrap; }
+  .arrow {
+    --cut: 6px; --cut-bd: transparent;
+    position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+    background-color: rgb(var(--af-bg-rgb) / 0.6); display: grid; place-items: center; font-size: 14px;
+  }
+  .has-cover .code { left: 22px; top: 64px; transform: none; font-size: 48px; }
+  :global(.card .cover) { position: absolute; right: 4%; top: 7%; width: 46%; height: 70%; object-fit: contain; object-position: right center; pointer-events: none; filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.35)); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .span-1.has-cover .code { display: none; }
+  :global(.card.span-1 .cover) { left: 6%; right: 6%; top: 48px; width: auto; height: 50%; object-position: center; }
+  :global(.card:hover .cover) { transform: translateY(-4px) rotate(-1deg); }
+  .meta { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .name { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--af-text); }
+  .summary { font-size: 14px; line-height: 1.5; max-width: 52ch; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .stack span { --cut: 4px; font-size: 11px; color: var(--af-muted); border: 1px solid var(--af-border); padding: 3px 10px; }
+  .small { font-size: 11px; }
+  .status { position: absolute; left: 22px; top: 20px; display: inline-flex; align-items: center; gap: 8px; color: var(--af-text); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--af-text); box-shadow: 0 0 8px rgb(var(--af-text-rgb) / 0.5); animation: live 2.4s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .dot { animation: none; } }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .span-1, .span-2, .span-3 { grid-column: auto; }
+    .tall, .short { height: auto; min-height: 380px; }
+    .code { font-size: 48px; top: 26%; }
+    .has-cover { min-height: 520px; }
+    .has-cover .code { display: none; }
+    :global(.card .cover) { left: 8%; right: 8%; top: 52px; width: auto; height: 210px; object-position: center; }
+  }
+</style>

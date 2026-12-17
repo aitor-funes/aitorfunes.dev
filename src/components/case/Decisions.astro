@@ -1,0 +1,27 @@
+---
+/** Key decisions as cards: [title, text][] — numbered, each with the trade-off it made. */
+interface Props { items: [string, string][] }
+const { items } = Astro.props;
+---
+<ol class="decisions">
+  {items.map(([t, d], i) => (
+    <li class="cut" data-reveal>
+      <span class="mono n">D-{String(i + 1).padStart(2, '0')}</span>
+      <h3>{t}</h3>
+      <p>{d}</p>
+    </li>
+  ))}
+</ol>
+<style>
+  .decisions { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  li {
+    position: relative; padding: 22px 22px 24px; --cut: 12px; border: 1px solid var(--af-border);
+    background-color: rgb(var(--af-surface-rgb) / 0.8);
+    display: flex; flex-direction: column; gap: 10px; transition: border-color 0.25s;
+  }
+  li:hover { --cut-bd: var(--af-border-strong); border-color: var(--af-border-strong); }
+  .n { font-size: 11px; color: var(--af-muted); letter-spacing: 0.08em; }
+  h3 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--af-text); }
+  p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--af-muted); }
+  @media (max-width: 760px) { .decisions { grid-template-columns: minmax(0, 1fr); } }
+</style>

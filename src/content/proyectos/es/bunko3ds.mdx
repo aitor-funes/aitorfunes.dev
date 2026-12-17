@@ -1,0 +1,100 @@
+---
+code: AF-P03
+title: Bunko3DS
+client: Proyecto propio
+env: Nintendo 3DS y 2DS (homebrew)
+status: en desarrollo
+year: "2026"
+stack: [C++17, devkitARM, citro2d, FreeType, GPLv3]
+summary: "Un lector de libros, cómic y manga que convierte la 3DS del cajón en un libro de bolsillo: una página en cada pantalla."
+cover: ../../../assets/proyectos/bunko3ds/box-and-console.png
+coverAlt: Caja ilustrada de Bunko3DS junto a una consola portátil de doble pantalla
+brief:
+  - "Muchas consolas 3DS acaban en un cajón, aunque tienen dos pantallas y el tamaño de un libro de bolsillo."
+  - "Un lector de libros, cómic y manga: al girar la consola, una página en cada pantalla, con tipografía cuidada."
+  - "La versión 1.0 ya funciona; falta probarla en los modelos antiguos antes de publicarla gratis."
+span: 2
+size: tall
+placeholder: false
+order: 0
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Gallery from '../../../components/case/Gallery.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+import library from '../../../assets/proyectos/bunko3ds/library-es.png';
+import bookMode from '../../../assets/proyectos/bunko3ds/book-mode-es.png';
+import reading from '../../../assets/proyectos/bunko3ds/reading.png';
+import wifi from '../../../assets/proyectos/bunko3ds/wifi-es.png';
+import phone from '../../../assets/proyectos/bunko3ds/web-ficha-borrar.jpg';
+import cover from '../../../assets/proyectos/bunko3ds/portada-publica.jpg';
+
+<Chapter n="01" title="La idea">
+Muchas 3DS acaban guardadas en un cajón. Tienen dos pantallas, una de ellas táctil, batería para horas y el tamaño de un libro de bolsillo. Bunko3DS les da una segunda vida: un lector de libros, cómic y manga, gratis, sin anuncios y de código libre.
+
+<Quote>Tu 3DS, abierta como un libro.</Quote>
+
+Ya existen lectores para la consola que abren muchos más formatos. Bunko3DS no compite en cantidad, sino en la página: es **el que se lee como un libro**. Su nombre viene de _bunko_ (文庫), el libro de bolsillo japonés.
+
+<Stats items={[['2', 'páginas a la vez, una por pantalla'], ['6', 'idiomas de interfaz'], ['60 fps', 'en toda la interfaz']]} />
+</Chapter>
+
+<Chapter n="02" title="Cómo se lee">
+<Gallery label="Capturas de Bunko3DS" items={[
+  { src: bookMode, alt: 'Modo libro: la consola girada con el primer capítulo del Quijote repartido en dos páginas', caption: 'Modo libro: al girar la consola, una página en cada pantalla', wide: true },
+  { src: library, alt: 'Biblioteca con la ficha del libro arriba y las portadas abajo', caption: 'Biblioteca: la ficha arriba, las portadas abajo' },
+  { src: reading, alt: 'Lectura normal con la página arriba y el capítulo, el avance y los controles abajo', caption: 'Lectura normal: la página arriba; capítulo, avance y notas abajo' },
+]} />
+
+- **Modo libro:** el acelerómetro detecta el giro y reparte el texto en dos páginas verticales. Inclinar el tomo al leer no lo desactiva.
+- **Tipografía de imprenta:** texto justificado, partición silábica (en español, con las reglas de la RAE), sin líneas sueltas al principio o al final de página, y la hoja de estilo del EPUB adaptada a una pantalla pequeña.
+- **Cómic y manga:** zoom por viñetas, lectura de derecha a izquierda, recorte de bordes y páginas dobles partidas en dos.
+- **Para leer en serio:** subrayados con notas exportables a Markdown, búsqueda en todo el libro, diccionario sin conexión y estadísticas de lectura.
+- **Accesible:** letra OpenDyslexic, letras propias, movimiento reducido y luz de la pantalla inferior apagable.
+</Chapter>
+
+<Chapter n="03" title="Libros sin cables">
+<Pipeline
+  label="Recibir libros por wifi"
+  steps={[['Biblioteca', 'botón Y'], ['QR + PIN', 'nuevo cada vez'], ['Consola', 'sirve una web'], ['Móvil', 'sube los archivos'], ['Tarjeta SD', 'por bloques']]}
+  core={2}
+  note="Misma red wifi · el servidor se apaga al salir de la pantalla · nada sale de la tarjeta"
+/>
+
+La consola sirve una pequeña web en la red local y enseña un QR con un PIN de cuatro cifras. Desde el móvil se suben libros, se borran y se descargan las notas. Lo que llega se escribe en la tarjeta por bloques, así que un corte a mitad no deja archivos rotos.
+
+<Gallery label="Recibir libros" items={[
+  { src: wifi, alt: 'Pantalla Recibir libros con el código QR, una dirección de ejemplo y el PIN', caption: 'En la consola: QR y PIN (valores de ejemplo)' },
+  { src: phone, alt: 'La web de la consola en el móvil, con la ficha de un libro y la pregunta de si borrarlo', caption: 'En el móvil: la ficha del libro, borrar y descargar las notas' },
+]} />
+</Chapter>
+
+<Chapter n="04" title="Por dentro">
+Está escrita en **C++17** con devkitARM, libctru y citro2d, y las letras se rasterizan con FreeType en un atlas de glifos en la GPU.
+
+<Decisions items={[
+  ['El motor no sabe que existe la consola', 'La lectura de EPUB, la maquetación, el cómic y el servidor viven en un motor aparte que se compila y se prueba en el PC. La app de 3DS solo dibuja y responde a los botones.'],
+  ['Un capítulo en memoria cada vez', 'La 3DS antigua tiene muy poca memoria. Cargando capítulo a capítulo, un libro tan largo como el Quijote completo se lee sin problemas.'],
+  ['La posición se guarda por byte, no por página', 'Cambiar el tamaño de letra o entrar en el modo libro rehace todas las páginas, pero el lector nunca pierde el sitio.'],
+  ['El hilo que dibuja no espera a nadie', 'Leer, maquetar, decodificar imágenes y guardar va en otros hilos. La interfaz se mantiene a 60 fps y las páginas siguientes ya están preparadas.'],
+]} />
+</Chapter>
+
+<Chapter n="05" title="Una marca propia">
+Bunko3DS tiene identidad propia, firmada discretamente «by AF»: papel _washi_, tinta _sumi_ y un solo rojo de sello. Japonesa por su diseño, no por sus clichés. Los iconos de 48 y 24 píxeles están dibujados a mano, porque reducidos desde el original los trazos se perdían, y los sonidos son grabaciones reales de libros y madera con licencia CC0.
+
+<Gallery label="Identidad" items={[
+  { src: cover, alt: 'Portada ilustrada de la caja de Bunko3DS con el sello 文庫 y un libro abierto', caption: 'Carátula de la edición conceptual, en su versión pública', wide: true },
+]} />
+
+La caja física es una edición conceptual: no se vende y no lleva marcas de terceros.
+</Chapter>
+
+<Chapter n="06" title="Estado">
+La versión 1.0 funciona en una New 2DS XL y en emulador. Antes de publicarla falta probarla en los modelos antiguos (Old 3DS y 2DS), que son los de menos memoria.
+
+_Bunko3DS es un proyecto independiente y no está afiliado a Nintendo. Nintendo 3DS es una marca de Nintendo._
+</Chapter>

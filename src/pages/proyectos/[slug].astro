@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import CasePage from '../../views/CasePage.astro';
+import { splitId } from '../../i18n';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('proyectos', ({ id, data }) => !data.placeholder && !data.hidden && splitId(id).lang === 'es')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({ params: { slug: splitId(p.id).slug }, props: { p, next: all.length > 1 ? all[(i + 1) % all.length] : null } }));
+}
+---
+<CasePage {...Astro.props} />

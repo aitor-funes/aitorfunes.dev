@@ -1,0 +1,62 @@
+---
+import { site } from '../site';
+import AFMark from './AFMark.astro';
+import { getLang, path, ui } from '../i18n';
+
+const lang = getLang(Astro);
+const t = ui[lang].footer;
+
+const year = new Date().getFullYear();
+---
+<footer class="footer dots mono">
+  <div class="inner wide">
+    <div class="block">
+      <span class="accent">{t.contact}</span>
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+      <dl class="tele">
+        <div><dt>{t.reply(site.responseTime[lang])}</dt></div>
+        <div><dt>{t.clock}</dt><dd data-clock>—</dd></div>
+      </dl>
+    </div>
+    <nav class="links" aria-label={t.links}>
+      <a href={site.links.github} rel="me">GitHub</a>
+      <a href={site.links.instagram} rel="me">Instagram</a>
+      <a href={site.links.discord} target="_blank" rel="noopener">Discord · Memorioso</a>
+      <a href={path(lang, { kind: 'privacy' })}>{t.privacy}</a>
+    </nav>
+    <div class="legal">
+      <span class="brand"><AFMark size={11} class="logo" /> © {year} {site.name}</span>
+      <span>{t.made}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { margin-top: 160px; padding: 80px clamp(24px, 3vw, 40px) 40px; border-top: 1px solid var(--af-border); font-size: 12px; background-size: 16px 16px; background-color: rgb(var(--af-bg-rgb) / 0.85); }
+  .inner { max-width: 1100px; display: flex; flex-direction: column; gap: 40px; }
+  .block { display: flex; flex-direction: column; gap: 16px; }
+  .accent { color: var(--af-muted); letter-spacing: 0.08em; }
+  .mail { font-size: clamp(18px, 2.4vw, 26px); font-family: var(--af-font-ui); color: var(--af-text); letter-spacing: -0.01em; width: fit-content; }
+  .mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .tele { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  .tele div { display: flex; gap: 8px; }
+  dt { color: var(--af-text); }
+  dd { margin: 0; color: var(--af-muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .links a { padding: 10px 0; }
+  .legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--af-muted); border-top: 1px solid var(--af-border); padding-top: 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; }
+  .brand :global(.logo) { color: var(--af-text); }
+  @media (max-width: 640px) {
+    .footer { margin-top: 96px; padding-top: 56px; }
+    .legal { flex-direction: column; gap: 6px; }
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+  const fmt = new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-GB' : 'es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid', timeZoneName: 'short' });
+  const tick = () => { if (el) el.textContent = fmt.format(new Date()); };
+  tick();
+  setInterval(tick, 30_000);
+</script>

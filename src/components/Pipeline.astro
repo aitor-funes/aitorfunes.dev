@@ -1,0 +1,56 @@
+---
+/**
+ * A system flow for case studies: steps joined by arrows, in mono.
+ * Usage in MDX: <Pipeline steps={[['Documento', 'escaneado'], ['OCR', 'texto']]} note="Todo en memoria" />
+ * One step can be marked as the core: <Pipeline core={2} ... /> (the only accent in the diagram).
+ */
+interface Props {
+  steps: [string, string?][];
+  core?: number;
+  note?: string;
+  label?: string;
+}
+const { steps, core, note, label = 'Flujo del sistema' } = Astro.props;
+---
+<figure class="pipe" aria-label={label} style={`--n:${steps.length}`}>
+  <ol class="mono">
+    {steps.map(([name, sub], i) => (
+      <li class:list={[{ core: i === core }]}>
+        <div class="box cut">
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <span class="name">{name}</span>
+          {sub && <span class="sub">{sub}</span>}
+        </div>
+      </li>
+    ))}
+  </ol>
+  {note && <figcaption class="mono">{note}</figcaption>}
+</figure>
+
+<style>
+  .pipe { margin: 32px 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 22px; }
+  li { position: relative; display: flex; min-width: 0; }
+  .box {
+    --cut: 6px;
+    flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    padding: 12px 12px; border: 1px solid var(--af-border); background-color: var(--af-surface);
+  }
+  li:not(:last-child)::after {
+    content: '→'; position: absolute; right: -18px; top: 50%; transform: translateY(-50%);
+    color: var(--af-border-strong); font-size: 13px;
+  }
+  .sub, .name { overflow-wrap: anywhere; }
+  .n { font-size: 10px; color: var(--af-muted); }
+  .name { font-size: 13px; color: var(--af-text); }
+  .sub { font-size: 11px; color: var(--af-muted); }
+  .core .box { --cut-bd: var(--af-accent); border-color: var(--af-accent); }
+  .core .n { color: var(--af-accent-text); }
+  figcaption { font-size: 12px; color: var(--af-muted); }
+  figcaption { text-align: center; }
+  @media (max-width: 760px) {
+    figcaption { text-align: left; }
+    ol { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    li:not(:last-child)::after { content: '↓'; right: auto; left: 18px; top: auto; bottom: -19px; transform: none; }
+  }
+</style>

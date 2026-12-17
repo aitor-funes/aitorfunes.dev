@@ -1,0 +1,71 @@
+---
+code: AF-C03
+title: Limpiezas Nova finance manager
+client: Limpiezas Nova (Adra)
+env: Installable app on phone and computer
+visual: ledger
+status: en producción
+year: "2026"
+stack: [React, TypeScript, Supabase, PWA, PDF]
+summary: "A cleaning company's invoicing in a single app: clients, quotes and PDF invoices, expenses, calendar and quarterly VAT."
+cover: ../../../assets/proyectos/gestor-limpiezas-nova/cover.png
+coverAlt: "Recreation of the app on a laptop and a phone, with invented data: quarter summary, invoices and a payment reminder"
+brief:
+  - "Lots of invoices every quarter: numbering them by hand, remembering payments and not knowing the VAT until the end."
+  - "A custom app that makes invoices and quotes as PDFs, reminds about payments and works out the quarter's VAT."
+  - "Limpiezas Nova invoices, collects and closes every quarter from one place."
+span: 2
+size: tall
+placeholder: false
+order: 3
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problem" id="problem">
+A cleaning company in Adra that works mostly for residents' associations issues dozens of invoices every quarter. Without a tool of its own, that means numbering by hand, chasing payments from memory and reaching the end of each quarter without knowing how much VAT is due.
+</Chapter>
+
+<Chapter n="02" title="The idea" id="the-idea">
+<Quote>Let the business invoice, collect and close the quarter from one place.</Quote>
+
+A custom application with its own client database that does the repetitive work by itself: numbering, totals, the PDF, payment reminders and the summary for the accountant.
+
+<Stats items={[['7', 'modules'], ['3 days', 'of notice before each due date'], ['303', 'quarterly VAT calculated']]} />
+</Chapter>
+
+<Chapter n="03" title="How it works" id="how-it-works">
+<Pipeline
+  label="Finance manager flow"
+  steps={[['Quote', 'accepted'], ['Invoice', 'automatic number'], ['PDF', 'ready to send'], ['Payment', 'push reminder'], ['Quarter', 'VAT and income tax']]}
+  core={1}
+  note="Database access for authorised users only · installable from the browser"
+/>
+
+- **Clients:** its own database with each client's billing details.
+- **Quotes and invoices:** lines, totals and VAT are calculated automatically; an accepted quote becomes an invoice and both are produced as PDF.
+- **Expenses:** each expense keeps its supplier, category and input VAT, and whether it is deductible.
+- **Quarters:** the Spanish Form 303 VAT return (output minus input VAT), income tax withholdings and an indicative net income for the quarterly prepayment. It flags invoices that count for VAT even if they haven't been paid yet.
+- **Calendar:** services, meetings and reminders next to invoice due dates.
+- **Reminders and backups:** a daily notification lists payments due in the next three days, and one button downloads a backup of all the data.
+</Chapter>
+
+<Chapter n="04" title="Key decisions" id="key-decisions">
+<Decisions items={[
+  ['The database does the numbering', 'Every invoice and quote gets its sequential number per series on the server, and it cannot be changed afterwards. No duplicates or gaps, which is what correct invoicing requires.'],
+  ['Security lives in the database', "Access rules are in Postgres (Row Level Security): only authorised users can read or write, even if someone gets the app's public key."],
+  ['Installable app instead of native', 'It is a PWA: it installs on the phone and the computer from the browser, with no app stores, and it can send payment reminders.'],
+  ['VAT counts when invoicing, not when paid', "The quarter includes pending invoices and says so on screen, so the 303 figure isn't a surprise."],
+  ["The data belongs to the business", 'Besides the cloud, any user can download a full backup to a file with a single button.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): screenshots with test data (never the real ones) and, if the client agrees, a quote from them */}
+
+<Chapter n="05" title="Result" id="result">
+Limpiezas Nova uses it for its daily invoicing, payment tracking and closing each quarter with its accountant. The interface follows my AF-01 brand system.
+</Chapter>

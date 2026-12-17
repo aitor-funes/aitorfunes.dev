@@ -1,0 +1,88 @@
+---
+/**
+ * Illustration of the local AI flow (not a screenshot): a document is scanned (OCR),
+ * personal data is blacked out, MedGemma (the single accent) reads it and returns a report.
+ * Everything happens in volatile memory: nothing is written to disk.
+ */
+import { getLang, ui } from '../../i18n';
+const t = ui[getLang(Astro)].visual;
+const lines = [92, 70, 84, 56, 88, 64, 78, 48];
+const personal = [0, 1, 4]; // lines with personal data → redacted
+---
+<figure class="av" aria-label={t.aiLabel}>
+  <div class="flow">
+    <div class="doc cut">
+      <span class="mono lbl">{t.aiFile}</span>
+      {lines.map((w, i) => (
+        <span class="ln" style={`--w:${w}%`}>
+          <span class="txt"></span>
+          {personal.includes(i) && <span class="red" style={`--d:${i}`}></span>}
+        </span>
+      ))}
+      <span class="scan" aria-hidden="true"></span>
+    </div>
+    <span class="arrow" aria-hidden="true"><i></i></span>
+    <div class="core cut">
+      <span class="mono">MedGemma</span>
+      <span class="mono sub">{t.aiModel}</span>
+      <span class="pins" aria-hidden="true">{Array.from({ length: 6 }, () => <i></i>)}</span>
+    </div>
+    <span class="arrow" aria-hidden="true"><i></i></span>
+    <div class="out cut">
+      <span class="mono lbl">{t.aiReport}</span>
+      {[0, 1, 2].map((i) => <span class="row" style={`--i:${i}`}><span class="ok"></span><span class="bar"></span></span>)}
+    </div>
+  </div>
+  <figcaption class="mono">
+    {t.aiTags.map(([k, v]) => <span><b>{k}</b> · {v}</span>)}
+  </figcaption>
+  <span class="note mono">{t.note}</span>
+</figure>
+
+<style>
+  .av { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+  .flow { display: grid; grid-template-columns: 1.2fr 34px 1fr 34px 1fr; align-items: center; width: 100%; max-width: 560px; }
+  .doc, .out, .core { --cut: 8px; --cut-bd: var(--af-border-strong); position: relative; border: 1px solid var(--af-border-strong); background-color: var(--af-surface); }
+  .doc { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; aspect-ratio: 3 / 4; }
+  .lbl { font-size: 9px; color: var(--af-muted); margin-bottom: 4px; }
+  .ln { position: relative; display: block; width: var(--w); height: 6px; }
+  .txt { position: absolute; inset: 0; border-radius: 3px; background: var(--af-border-strong); }
+  .red { position: absolute; inset: -2px -3px; border-radius: 2px; background: var(--af-text); transform: scaleX(0); transform-origin: left; animation: red 6s infinite; animation-delay: calc(var(--d) * 0.12s); }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 30px; background: linear-gradient(180deg, transparent, rgb(var(--af-text-rgb) / 0.12), transparent); border-bottom: 1px solid rgb(var(--af-text-rgb) / 0.5); animation: scan 6s infinite; }
+  .core { --cut-bd: var(--af-accent); padding: 18px 10px 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-color: var(--af-accent); }
+  .core > .mono:first-child { font-size: 13px; color: var(--af-text); }
+  .sub { font-size: 9px; color: var(--af-muted); }
+  .pins { position: absolute; left: 12px; right: 12px; bottom: 4px; display: flex; justify-content: space-between; }
+  .pins i { width: 2px; height: 5px; background: var(--af-border-strong); }
+  .out { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; opacity: 0; animation: row 6s infinite; animation-delay: calc(var(--i) * 0.18s); }
+  .ok { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--af-text); position: relative; }
+  .ok::after { content: ''; position: absolute; left: 3px; top: 0; width: 3px; height: 6px; border: solid var(--af-text); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .row .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--af-border-strong); }
+  .arrow { position: relative; height: 1px; background: var(--af-border-strong); margin: 0 4px; overflow: hidden; }
+  .arrow i { position: absolute; top: -1px; left: -30%; width: 30%; height: 3px; background: var(--af-text); animation: flow 1.5s linear infinite; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 11px; color: var(--af-muted); }
+  figcaption span { border: 1px solid var(--af-border); padding: 4px 10px; clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
+  figcaption b { font-weight: 500; color: var(--af-text); }
+  .note { font-size: 10px; color: var(--af-faint); }
+
+  /* 6 s loop: scan 0–30% · redact 30–45% · think 45–65% · report 65–95% */
+  @keyframes scan { 0% { transform: translateY(-30px); opacity: 0; } 4% { opacity: 1; } 30% { transform: translateY(240px); opacity: 1; } 32%, 100% { opacity: 0; transform: translateY(240px); } }
+  @keyframes red { 0%, 32% { transform: scaleX(0); } 40%, 94% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  @keyframes think { 0%, 44% { box-shadow: 0 0 0 4px rgb(245 184 0 / 0.04); } 52% { box-shadow: 0 0 0 10px rgb(245 184 0 / 0.12); } 64%, 100% { box-shadow: 0 0 0 4px rgb(245 184 0 / 0.04); } }
+  @keyframes row { 0%, 64% { opacity: 0; transform: translateY(4px); } 70%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes flow { to { left: 100%; } }
+  @media (max-width: 520px) {
+    .flow { grid-template-columns: minmax(0, 1fr); max-width: 240px; gap: 0; }
+    .doc { aspect-ratio: auto; }
+    .arrow { width: 1px; height: 26px; margin: 4px auto; }
+    .arrow i { width: 3px; height: 30%; left: -1px; top: -30%; animation-name: flowv; }
+    @keyframes flowv { to { top: 100%; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scan, .arrow i { animation: none; display: none; }
+    .red { animation: none; transform: none; }
+    .row { animation: none; opacity: 1; }
+    .core { animation: none; }
+  }
+</style>

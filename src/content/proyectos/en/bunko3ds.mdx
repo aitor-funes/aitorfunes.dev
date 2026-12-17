@@ -1,0 +1,100 @@
+---
+code: AF-P03
+title: Bunko3DS
+client: Own project
+env: Nintendo 3DS and 2DS (homebrew)
+status: en desarrollo
+year: "2026"
+stack: [C++17, devkitARM, citro2d, FreeType, GPLv3]
+summary: "A book, comic and manga reader that turns the 3DS in the drawer into a paperback: one page on each screen."
+cover: ../../../assets/proyectos/bunko3ds/box-and-console.png
+coverAlt: Illustrated Bunko3DS box next to a dual-screen handheld console
+brief:
+  - "Plenty of 3DS consoles end up in a drawer, even though they have two screens and the size of a paperback."
+  - "A book, comic and manga reader: turn the console and get one page on each screen, with careful typography."
+  - "Version 1.0 already works; it still needs testing on the older models before its free release."
+span: 2
+size: tall
+placeholder: false
+order: 0
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Gallery from '../../../components/case/Gallery.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+import library from '../../../assets/proyectos/bunko3ds/library.png';
+import bookMode from '../../../assets/proyectos/bunko3ds/book-mode.png';
+import reading from '../../../assets/proyectos/bunko3ds/reading.png';
+import wifi from '../../../assets/proyectos/bunko3ds/wifi-en.png';
+import phone from '../../../assets/proyectos/bunko3ds/web-ficha-borrar.jpg';
+import cover from '../../../assets/proyectos/bunko3ds/portada-publica.jpg';
+
+<Chapter n="01" title="The idea" id="the-idea">
+Plenty of 3DS consoles end up in a drawer. They have two screens, one of them touch, hours of battery and the size of a paperback. Bunko3DS gives them a second life: a book, comic and manga reader, free, with no ads and open source.
+
+<Quote>Your 3DS, opened like a book.</Quote>
+
+There are readers for the console that open far more formats. Bunko3DS doesn't compete on quantity but on the page: it is **the one you read like a book**. Its name comes from _bunko_ (文庫), the Japanese paperback.
+
+<Stats items={[['2', 'pages at once, one per screen'], ['6', 'interface languages'], ['60 fps', 'across the interface']]} />
+</Chapter>
+
+<Chapter n="02" title="How it reads" id="how-it-reads">
+<Gallery label="Bunko3DS screenshots" items={[
+  { src: bookMode, alt: 'Book mode: the console turned sideways with a chapter split across two pages', caption: 'Book mode: turn the console and get one page on each screen', wide: true },
+  { src: library, alt: 'Library with the book details at the top and the covers below', caption: 'Library: details on top, covers below' },
+  { src: reading, alt: 'Normal reading with the page on top and chapter, progress and controls below', caption: 'Normal reading: the page on top; chapter, progress and notes below' },
+]} />
+
+- **Book mode:** the accelerometer detects the turn and lays the text out as two upright pages. Tilting the book while reading doesn't switch it off.
+- **Print-quality type:** justified text, hyphenation (Spanish follows the RAE rules), no widows or orphans, and the EPUB's own stylesheet adapted to a small screen.
+- **Comics and manga:** panel-by-panel zoom, right-to-left reading, border cropping and double pages split in two.
+- **For real reading:** highlights with notes exported to Markdown, full-book search, an offline dictionary and reading statistics.
+- **Accessible:** OpenDyslexic, custom fonts, reduced motion and a bottom screen that can switch off.
+</Chapter>
+
+<Chapter n="03" title="Books without cables" id="books-without-cables">
+<Pipeline
+  label="Receiving books over wifi"
+  steps={[['Library', 'Y button'], ['QR + PIN', 'new each time'], ['Console', 'serves a web page'], ['Phone', 'uploads the files'], ['SD card', 'written in blocks']]}
+  core={2}
+  note="Same wifi network · the server stops when you leave the screen · nothing leaves the card"
+/>
+
+The console serves a small web page on the local network and shows a QR code with a four-digit PIN. From the phone you upload books, delete them and download your notes. Incoming files are written to the card in blocks, so a dropped connection never leaves a broken file.
+
+<Gallery label="Receiving books" items={[
+  { src: wifi, alt: 'Receive books screen with the QR code, an example address and the PIN', caption: 'On the console: QR and PIN (example values)' },
+  { src: phone, alt: 'The console web page on a phone, showing a book card and asking whether to delete it', caption: 'On the phone: book details, delete, download notes (Spanish interface)' },
+]} />
+</Chapter>
+
+<Chapter n="04" title="Under the hood" id="under-the-hood">
+It is written in **C++17** with devkitARM, libctru and citro2d, and type is rasterised with FreeType into a glyph atlas on the GPU.
+
+<Decisions items={[
+  ["The engine doesn't know the console exists", 'EPUB parsing, layout, comics and the server live in a separate engine that builds and is tested on the PC. The 3DS app only draws and responds to the buttons.'],
+  ['One chapter in memory at a time', 'The original 3DS has very little memory. Loading chapter by chapter, a book as long as the complete Don Quixote reads without trouble.'],
+  ['Position is saved by byte, not by page', 'Changing the font size or entering book mode reflows every page, but the reader never loses their place.'],
+  ['The drawing thread waits for nobody', 'Reading, layout, image decoding and saving run on other threads. The interface stays at 60 fps and the next pages are already prepared.'],
+]} />
+</Chapter>
+
+<Chapter n="05" title="A brand of its own" id="a-brand-of-its-own">
+Bunko3DS has its own identity, quietly signed "by AF": _washi_ paper, _sumi_ ink and a single seal red. Japanese in its design, not in its clichés. The 48 and 24 pixel icons are drawn by hand, because scaled down from the original the strokes got lost, and the sounds are real CC0 recordings of books and wood.
+
+<Gallery label="Identity" items={[
+  { src: cover, alt: 'Illustrated Bunko3DS box cover with the 文庫 seal and an open book', caption: 'Cover of the concept edition, public version', wide: true },
+]} />
+
+The physical box is a concept edition: it isn't sold and carries no third-party marks.
+</Chapter>
+
+<Chapter n="06" title="Status" id="status">
+Version 1.0 runs on a New 2DS XL and in an emulator. Before release it still has to be tested on the original models (Old 3DS and 2DS), which have the least memory.
+
+_Bunko3DS is an independent project and is not affiliated with Nintendo. Nintendo 3DS is a trademark of Nintendo._
+</Chapter>

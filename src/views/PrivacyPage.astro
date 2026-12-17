@@ -1,0 +1,163 @@
+---
+const analytics = import.meta.env.PUBLIC_ANALYTICS === 'true';
+/**
+ * Privacy policy + legal notice, shared by /privacidad (es) and /en/privacy (en).
+ * Legal data (holder, NIF, delivery channels, retention) comes from site.legal in src/site.ts.
+ */
+import Base from '../layouts/Base.astro';
+import PillNav from '../components/PillNav.astro';
+import Footer from '../components/Footer.astro';
+import Motion from '../components/Motion.astro';
+import { site } from '../site';
+import { getLang, section, ui } from '../i18n';
+
+const lang = getLang(Astro);
+const L = site.legal;
+const mail = site.email;
+const mailLink = `<a href="mailto:${mail}">${mail}</a>`;
+const updated = new Intl.DateTimeFormat(ui[lang].locale, { dateStyle: 'long' }).format(new Date(L.updated));
+const m = L.retentionMonths;
+
+const DPF = lang === 'en' ? 'USA · EU-US Data Privacy Framework and standard contractual clauses' : 'EE. UU. · Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales tipo';
+const processors: [string, string, string][] = lang === 'en'
+  ? [
+      ['Cloudflare, Inc.', 'Hosting the website, running the form and protecting it from bots (Turnstile).', DPF],
+      ...(L.delivery.resend ? [['Resend (Plus Five Five, Inc.)', 'Sending your message to my inbox and the acknowledgement to yours.', DPF] as [string, string, string]] : []),
+      ['Google (Gmail)', 'The inbox where I receive and keep our conversation.', 'USA · EU-US Data Privacy Framework'],
+      ...(L.delivery.webhook ? [['Own server (n8n)', 'Internal organisation of requests, on a machine I control.', 'Spain · no transfer'] as [string, string, string]] : []),
+    ]
+  : [
+      ['Cloudflare, Inc.', 'Alojamiento de la web, ejecución del formulario y protección contra bots (Turnstile).', DPF],
+      ...(L.delivery.resend ? [['Resend (Plus Five Five, Inc.)', 'Envío del mensaje a mi correo y del acuse de recibo al tuyo.', DPF] as [string, string, string]] : []),
+      ['Google (Gmail)', 'Buzón donde recibo y guardo la conversación contigo.', 'EE. UU. · Marco de Privacidad de Datos UE-EE. UU.'],
+      ...(L.delivery.webhook ? [['Servidor propio (n8n)', 'Organización interna de las solicitudes, en un equipo bajo mi control.', 'España · sin transferencia'] as [string, string, string]] : []),
+    ];
+
+type Sec = { id: string; title: string; body: string[]; list?: string[]; table?: boolean };
+const C = lang === 'en'
+  ? {
+      title: 'Privacy and legal notice', back: '← Contact', updated: `Updated on ${updated}`,
+      lede: `What I do with the data you send me, with no small print. If anything is unclear, write to me at ${mailLink}.`,
+      summaryLabel: 'In short', indexLabel: 'Sections', tableLabel: 'Processors', th: ['Provider', 'What for', 'Where and safeguard'],
+      summary: [['What', 'Only what you send me (form or email).'], ['What for', 'To reply and, if you ask, prepare a proposal.'], ['How long', `Up to ${m} months if we don't work together.`], ['Cookies', 'No tracking or analytics cookies.']],
+      sections: [
+        { id: 'controller', title: 'Controller', body: [`<strong>${L.holder}</strong>`, `Contact: ${mailLink}`] },
+        { id: 'data', title: 'What data I process', body: ['Only what you type in the contact form: your name, your email, your company (optional), the channel you prefer for my reply and the message with its rough timeline and budget.', 'To filter out bots, Cloudflare Turnstile analyses technical signals from your browser when you send the form. I use them for nothing else.', 'If you email me instead of using the form, I process the same kind of data (your address and what you tell me) for the same purposes and periods.', "Please don't send health data or other specially protected data: I don't need it to reply."] },
+        { id: 'purpose', title: 'Why and on what basis', body: ["I don't use your data for advertising, I don't profile you and I don't sell or share it."], list: ['<strong>To reply to your enquiry.</strong> Basis: your consent, given by ticking the box in the form (Art. 6(1)(a) GDPR). You can withdraw it at any time.', '<strong>To prepare a proposal or quote if you ask for one.</strong> Basis: pre-contractual steps at your request (Art. 6(1)(b) GDPR).', '<strong>To protect the form against spam and abuse.</strong> Basis: my legitimate interest in the website working securely (Art. 6(1)(f) GDPR).'] },
+        { id: 'retention', title: 'How long', body: [`For as long as the conversation lasts. If we don't end up working together, I delete the message at most ${m} months after our last contact. If we do, I keep what is needed for the periods required by law (for example, tax).`, `The website keeps no copy: the form forwards the message and has no database.${L.delivery.resend ? ' The sending service keeps technical delivery logs for a limited time.' : ''}${L.delivery.webhook ? ' The organisational copy on my own server follows the same period.' : ''}`] },
+        { id: 'recipients', title: 'Who else processes it', body: ['Nobody receives it except the technical providers that make the form work, as data processors:'], table: true },
+        { id: 'rights', title: 'Your rights', body: [`You can request access, rectification, erasure, objection, restriction of processing or portability of your data, and withdraw your consent, by writing to ${mailLink}. I reply within one month at most.`, 'If you believe I have not handled your data properly, you can complain to the <a href="https://www.aepd.es" rel="noopener">Spanish Data Protection Agency (AEPD)</a>.'] },
+        { id: 'cookies', title: 'Cookies and storage', body: ["This website uses no tracking, advertising or analytics cookies. That is why you don't see a cookie banner. The only thing it keeps in your browser is the theme you pick (light or dark), if you use the switch: it isn't a cookie, it never leaves your device, and you can clear it from your browser. The form's bot protection only processes what is strictly needed to check you're not a bot.", analytics ? 'To count visits I use Cloudflare Web Analytics: aggregated figures only, no cookies, no storing your IP and no tracking you across websites.' : 'If I add analytics in the future, it will be cookie-free and I will say so here before turning it on.'] },
+        { id: 'legal', title: 'Legal notice', body: [`aitorfunes.dev is the personal website of ${L.holder}, a private individual. Contact: ${mailLink}.`, 'The design, texts, the AF-01 emblem and the code of this website are my own work, except for the third-party brands and products mentioned. Client projects are shown with their permission.', 'Links to other websites are provided for reference; I am not responsible for their content.', 'This English version is a translation; the Spanish version prevails.'] },
+      ] as Sec[],
+    }
+  : {
+      title: 'Privacidad y aviso legal', back: '← Contacto', updated: `Actualizado el ${updated}`,
+      lede: `Te cuento qué hago con los datos que me envías, sin letra pequeña. Si algo no queda claro, escríbeme a ${mailLink}.`,
+      summaryLabel: 'En resumen', indexLabel: 'Apartados', tableLabel: 'Encargados del tratamiento', th: ['Proveedor', 'Para qué', 'Dónde y con qué garantía'],
+      summary: [['Qué', 'Solo lo que me envías (formulario o email).'], ['Para qué', 'Responderte y, si lo pides, preparar una propuesta.'], ['Cuánto', `Hasta ${m} meses si no trabajamos juntos.`], ['Cookies', 'Ninguna de seguimiento ni analítica.']],
+      sections: [
+        { id: 'responsable', title: 'Responsable', body: [`<strong>${L.holder}</strong>`, `Contacto: ${mailLink}`] },
+        { id: 'datos', title: 'Qué datos trato', body: ['Solo los que escribes en el formulario de contacto: tu nombre, tu email, la empresa (opcional), el canal por el que prefieres que te responda y el mensaje con su plazo y presupuesto orientativos.', 'Para filtrar bots, Cloudflare Turnstile analiza señales técnicas de tu navegador al enviar el formulario. No las uso para nada más.', 'Si me escribes por email en lugar de usar el formulario, trato el mismo tipo de datos (tu dirección y lo que me cuentes) con las mismas finalidades y plazos.', 'No envíes datos de salud u otros datos especialmente protegidos: no los necesito para responderte.'] },
+        { id: 'finalidad', title: 'Para qué y con qué base', body: ['No uso tus datos para publicidad, no hago perfiles y no los vendo ni los cedo.'], list: ['<strong>Responder a tu consulta.</strong> Base: tu consentimiento, que das al marcar la casilla del formulario (art. 6.1.a RGPD). Puedes retirarlo cuando quieras.', '<strong>Preparar una propuesta o presupuesto si lo pides.</strong> Base: medidas precontractuales a petición tuya (art. 6.1.b RGPD).', '<strong>Proteger el formulario contra spam y abusos.</strong> Base: mi interés legítimo en que la web funcione de forma segura (art. 6.1.f RGPD).'] },
+        { id: 'conservacion', title: 'Cuánto tiempo', body: [`Mientras dure la conversación. Si no llegamos a trabajar juntos, borro el mensaje como máximo ${m} meses después del último contacto. Si trabajamos juntos, se conserva lo necesario durante los plazos que marque la ley (por ejemplo, fiscales).`, `La web no guarda ninguna copia: el formulario reenvía el mensaje y no tiene base de datos.${L.delivery.resend ? ' El servicio de envío conserva registros técnicos del envío durante un tiempo limitado.' : ''}${L.delivery.webhook ? ' La copia organizativa en mi servidor propio sigue el mismo plazo.' : ''}`] },
+        { id: 'destinatarios', title: 'Quién más los trata', body: ['Nadie los recibe salvo los proveedores técnicos que hacen funcionar el formulario, como encargados del tratamiento:'], table: true },
+        { id: 'derechos', title: 'Tus derechos', body: [`Puedes pedir acceso, rectificación, supresión, oposición, limitación del tratamiento o portabilidad de tus datos, y retirar tu consentimiento, escribiendo a ${mailLink}. Te respondo en un plazo máximo de un mes.`, 'Si crees que no he tratado bien tus datos, puedes reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.'] },
+        { id: 'cookies', title: 'Cookies y almacenamiento', body: ['Esta web no usa cookies de seguimiento, publicidad ni analítica. Por eso no ves ningún aviso de cookies. Lo único que guarda en tu navegador es el tema que elijas (claro u oscuro), si usas el interruptor: no es una cookie, no sale de tu dispositivo y puedes borrarlo desde el navegador. La protección anti-bots del formulario solo trata lo estrictamente necesario para comprobar que no eres un bot.', analytics ? 'Para contar visitas uso Cloudflare Web Analytics: solo cifras agregadas, sin cookies, sin guardar tu IP y sin seguirte entre webs.' : 'Si en el futuro añado analítica, será sin cookies y lo indicaré aquí antes de activarla.'] },
+        { id: 'aviso', title: 'Aviso legal', body: [`aitorfunes.dev es el sitio personal de ${L.holder}, a título particular. Contacto: ${mailLink}.`, 'El diseño, los textos, el emblema AF-01 y el código de esta web son obra mía, salvo las marcas y productos de terceros que se citan. Los proyectos de clientes se muestran con su permiso.', 'Los enlaces a otras webs se ofrecen como referencia; no respondo de su contenido.'] },
+      ] as Sec[],
+    };
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title={`${C.title} · Aitor Funes`} description={lang === 'en' ? 'How I handle the data you send through the contact form, and the legal notice of aitorfunes.dev.' : 'Cómo trato los datos que envías desde el formulario de contacto, y aviso legal de aitorfunes.dev.'}>
+  <PillNav />
+  <main id="contenido" class="legal">
+    <header class="head col">
+      <a class="back mono" href={section(lang, 'contacto', false)}>{C.back}</a>
+      <span class="mono tag">{C.updated}</span>
+      <h1>{C.title}</h1>
+      <p class="lede" set:html={C.lede} />
+    </header>
+
+    <dl class="summary col cut" aria-label={C.summaryLabel}>
+      {C.summary.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+
+    <nav class="index col mono" aria-label={C.indexLabel}>
+      {C.sections.map((s, i) => <a class="cut" href={`#${s.id}`}><span>{n2(i)}</span>{s.title}</a>)}
+    </nav>
+
+    <article class="body col">
+      {C.sections.map((s, i) => (
+        <section id={s.id}>
+          <h2><span class="mono n">{n2(i)}</span>{s.title}</h2>
+          {s.list ? (
+            <>
+              <ul>{s.list.map((li) => <li set:html={li} />)}</ul>
+              {s.body.map((b) => <p set:html={b} />)}
+            </>
+          ) : s.body.map((b) => <p set:html={b} />)}
+          {s.table && (
+            <div class="table cut" role="region" aria-label={C.tableLabel} tabindex="0">
+              <table>
+                <thead><tr>{C.th.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                <tbody>{processors.map(([pn, w, g]) => <tr><th scope="row">{pn}</th><td>{w}</td><td>{g}</td></tr>)}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+    </article>
+  </main>
+  <Footer />
+  <Motion />
+</Base>
+
+<style>
+  .legal { padding: 128px 24px 120px; display: flex; flex-direction: column; gap: 40px; }
+  .col { width: 100%; max-width: 760px; margin: 0 auto; }
+  .head { display: flex; flex-direction: column; gap: 14px; }
+  .back { font-size: 12px; color: var(--af-muted); }
+  .back:hover { color: var(--af-text); }
+  .tag { font-size: 12px; color: var(--af-muted); }
+  h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+  .lede { margin: 0; font-size: 19px; line-height: 1.55; color: var(--af-muted); max-width: 52ch; }
+  a { text-decoration: underline; text-underline-offset: 3px; }
+  .back, .index a { text-decoration: none; }
+
+  .summary { margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); --cut: 12px; border: 1px solid var(--af-border); background-color: rgb(var(--af-surface-rgb) / 0.7); }
+  .summary div { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .summary div + div { border-left: 1px solid var(--af-border); }
+  .summary dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--af-muted); }
+  .summary dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--af-text); }
+
+  .index { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+  .index a { --cut: 5px; display: inline-flex; gap: 8px; padding: 6px 12px; border: 1px solid var(--af-border); color: var(--af-muted); }
+  .index a:hover { color: var(--af-text); border-color: var(--af-border-strong); }
+  .index span { color: var(--af-faint); }
+
+  .body { font-size: 17px; line-height: 1.7; color: var(--af-body); }
+  section { padding: 36px 0; border-top: 1px solid var(--af-border); scroll-margin-top: 100px; }
+  h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--af-text); }
+  .n { font-size: 12px; color: var(--af-faint); letter-spacing: 0.08em; }
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--af-text); font-weight: 500; }
+  ul { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  li { position: relative; padding-left: 22px; }
+  li::before { content: ''; position: absolute; left: 2px; top: 0.75em; width: 8px; height: 1px; background: var(--af-muted); }
+
+  .table { --cut: 12px; overflow-x: auto; border: 1px solid var(--af-border); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; }
+  thead th { font-family: var(--af-font-mono); font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; color: var(--af-muted); background: rgb(var(--af-surface-rgb) / 0.8); }
+  tbody tr { border-top: 1px solid var(--af-border); }
+  tbody th { font-weight: 500; color: var(--af-text); min-width: 140px; }
+
+  @media (max-width: 760px) {
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary div:nth-child(odd) { border-left: 0; }
+    .summary div:nth-child(n + 3) { border-top: 1px solid var(--af-border); }
+    table { min-width: 560px; }
+  }
+</style>

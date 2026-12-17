@@ -1,0 +1,84 @@
+---
+/**
+ * Illustration of the kiosk flow (not a screenshot): idle promo → touch → browsing.
+ * The tapped tile is the view's single accent.
+ */
+import { getLang, ui } from '../../i18n';
+const t = ui[getLang(Astro)].visual;
+---
+<figure class="kv" aria-label={t.kioskLabel}>
+  <div class="device">
+    <div class="screen">
+      <div class="idle">
+        <span class="promo"><i></i><i></i><i></i></span>
+        <span class="bar w60"></span><span class="bar w40"></span>
+        <span class="cta mono">{t.kioskCta}</span>
+      </div>
+      <div class="browse">
+        <span class="top"><span class="bar w40"></span><span class="dot"></span></span>
+        <span class="tiles">{Array.from({ length: 6 }, (_, i) => <span class:list={['tile', { hit: i === 4 }]}><span class="bar w60"></span></span>)}</span>
+        <span class="bar w80"></span>
+      </div>
+      <span class="tap" aria-hidden="true"></span>
+    </div>
+    <span class="stand"></span>
+  </div>
+  <figcaption class="mono">
+    <span class="states">{t.kioskStates.map((x) => <span>{x}</span>)}</span>
+    <span class="note">{t.note}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .kv { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .device { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .screen {
+    position: relative; width: 236px; height: 360px; border-radius: 18px; overflow: hidden;
+    border: 8px solid #1e1e21; outline: 1px solid var(--af-border-strong); background: #0d0d0f;
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9), inset 0 0 40px rgb(255 255 255 / 0.03);
+  }
+  .stand { width: 70px; height: 70px; background: linear-gradient(90deg, #141416, #1e1e21, #141416); clip-path: polygon(38% 0, 62% 0, 70% 100%, 30% 100%); }
+  .stand::after { content: ''; display: block; }
+  .device::after { content: ''; width: 150px; height: 8px; border-radius: 50%; background: radial-gradient(rgb(0 0 0 / 0.7), transparent 70%); }
+  .bar { display: block; height: 7px; border-radius: 4px; background: #2a2a2e; }
+  .w40 { width: 40%; } .w60 { width: 60%; } .w80 { width: 80%; }
+  .idle, .browse { position: absolute; inset: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .promo { height: 58%; border-radius: 10px; background: #1e1e21; display: flex; align-items: flex-end; gap: 6px; padding: 12px; overflow: hidden; position: relative; }
+  .promo::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 10px, transparent 10px 20px); animation: slide 3s linear infinite; }
+  .promo i { width: 6px; height: 6px; border-radius: 50%; background: #3a3a3f; }
+  .promo i:first-child { background: var(--af-text); }
+  .cta { margin-top: auto; align-self: center; font-size: 10px; color: var(--af-muted); animation: blink 1.6s ease-in-out infinite; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top .dot { width: 18px; height: 18px; border-radius: 50%; background: #1e1e21; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+  .tile { border-radius: 8px; background: #17171a; border: 1px solid #2a2a2e; display: flex; align-items: flex-end; padding: 8px; }
+  .tile .bar { height: 5px; }
+  .tap { position: absolute; left: 30%; top: 70%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; border: 2px solid var(--af-text); opacity: 0; }
+
+  /* 9 s loop: 0–33% idle · 33–45% touch · 45–100% browse */
+  .idle { animation: idle 9s infinite; }
+  .browse { animation: browse 9s infinite; }
+  .tap { animation: tap 9s infinite; }
+  .hit { animation: hit 9s infinite; }
+  @keyframes idle { 0%, 36% { opacity: 1; transform: none; } 42%, 96% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; } }
+  @keyframes browse { 0%, 38% { opacity: 0; transform: translateY(8px); } 44%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes tap { 0%, 30% { opacity: 0; transform: scale(0.4); left: 50%; top: 82%; } 33% { opacity: 1; transform: scale(1); left: 50%; top: 82%; } 40% { opacity: 0; transform: scale(1.8); left: 50%; top: 82%; }
+    60% { opacity: 0; transform: scale(0.4); left: 30%; top: 72%; } 63% { opacity: 1; transform: scale(1); left: 30%; top: 72%; } 70%, 100% { opacity: 0; transform: scale(1.8); left: 30%; top: 72%; } }
+  @keyframes hit { 0%, 62% { border-color: #2a2a2e; } 64%, 92% { border-color: var(--af-accent); background: rgb(245 184 0 / 0.08); } 100% { border-color: #2a2a2e; } }
+  @keyframes slide { to { background-position: 28px 0; } }
+  @keyframes blink { 50% { color: var(--af-faint); } }
+
+  figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--af-muted); }
+  .states { display: flex; gap: 14px; }
+  .states span { animation: st 9s infinite; color: var(--af-faint); }
+  .states span:nth-child(2) { animation-name: st2; }
+  .states span:nth-child(3) { animation-name: st3; }
+  @keyframes st { 0%, 32% { color: var(--af-text); } 34%, 100% { color: var(--af-faint); } }
+  @keyframes st2 { 0%, 32% { color: var(--af-faint); } 33%, 44% { color: var(--af-text); } 46%, 100% { color: var(--af-faint); } }
+  @keyframes st3 { 0%, 44% { color: var(--af-faint); } 46%, 96% { color: var(--af-text); } 100% { color: var(--af-faint); } }
+  .note { color: var(--af-faint); font-size: 10px; }
+  @media (prefers-reduced-motion: reduce) {
+    .idle, .tap, .promo::before, .cta, .states span { animation: none; }
+    .idle { opacity: 0; } .browse { animation: none; opacity: 1; } .hit { animation: none; border-color: var(--af-accent); }
+  }
+</style>

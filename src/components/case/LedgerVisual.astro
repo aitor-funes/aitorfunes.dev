@@ -1,0 +1,105 @@
+---
+/**
+ * Recreation of the Limpiezas Nova finance app (not a screenshot): every name and amount is invented.
+ * Loop: an invoice is issued with its automatic number, then it gets paid and the quarter's VAT updates.
+ * The app's own UI is dark, so the "screen" stays dark on both themes, like the kiosk.
+ */
+import { getLang, ui } from '../../i18n';
+const lang = getLang(Astro);
+const t = ui[lang].visual;
+const en = lang === 'en';
+const modules = en ? ['Dashboard', 'Clients', 'Invoices', 'Quotes', 'Expenses', 'Quarters', 'Calendar'] : ['Panel', 'Clientes', 'Facturas', 'Presupuestos', 'Gastos', 'Trimestres', 'Calendario'];
+const rows = [
+  ['F-2026-0127', en ? 'Community 01' : 'Comunidad 01', '86,40 €'],
+  ['F-2026-0126', en ? 'Community 02' : 'Comunidad 02', '152,00 €'],
+  ['F-2026-0125', en ? 'Shop 03' : 'Comercio 03', '64,90 €'],
+  ['F-2026-0124', en ? 'Community 05' : 'Comunidad 05', '98,30 €'],
+];
+---
+<figure class="lv" aria-label={t.ledgerLabel}>
+  <div class="screen" aria-hidden="true">
+    <aside>
+      <span class="brand"><i></i><b>NOVA</b></span>
+      {modules.map((m, i) => <span class:list={['mod', { on: i === 0 }]}>{m}</span>)}
+    </aside>
+    <div class="main">
+      <div class="stats">
+        <div><span>{t.ledgerBilled}</span><b>1.240,00 €</b></div>
+        <div><span>{t.ledgerPending}</span><b class="pend">302,40 €</b></div>
+        <div><span>{t.ledgerVat}</span><b class="vat">186,20 €</b></div>
+      </div>
+      <div class="list">
+        <div class="row new">
+          <span class="num mono">F-2026-0128</span><span class="who">{en ? 'Community 04' : 'Comunidad 04'}</span>
+          <span class="amt">121,00 €</span><span class="state"><em class="p">{t.ledgerDue}</em><em class="c">{t.ledgerPaid}</em></span>
+        </div>
+        {rows.map(([n, w, a]) => (
+          <div class="row"><span class="num mono">{n}</span><span class="who">{w}</span><span class="amt">{a}</span><span class="state"><em class="p static">{t.ledgerDue}</em></span></div>
+        ))}
+      </div>
+    </div>
+    <span class="toast mono">{t.ledgerToast}</span>
+  </div>
+  <figcaption class="mono">
+    <span class="steps">{t.ledgerSteps.map((x) => <span>{x}</span>)}</span>
+    <span class="note">{t.ledgerNote}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .lv { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+  .screen {
+    position: relative; width: min(100%, 520px); aspect-ratio: 16 / 10; display: grid; grid-template-columns: 30% 1fr;
+    border-radius: 12px; overflow: hidden; border: 1px solid #3a3a3f; background: #121214; color: #f2f2f0;
+    font-size: 9px; box-shadow: 0 40px 80px -36px rgb(0 0 0 / 0.8);
+  }
+  aside { background: #0c0c0e; border-right: 1px solid #2a2a2e; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .brand i { width: 16px; height: 16px; border-radius: 4px; background: #2bb3a3; }
+  .brand b { font-size: 9px; letter-spacing: 0.08em; }
+  .mod { padding: 5px 6px; border-radius: 4px; color: #a8a8ad; }
+  .mod.on { background: #1e1e21; color: #f2f2f0; box-shadow: inset 2px 0 0 #f5b800; }
+  .main { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stats div { border: 1px solid #2a2a2e; background: #17171a; padding: 7px; display: flex; flex-direction: column; gap: 4px; }
+  .stats span { color: #a8a8ad; font-size: 7.5px; }
+  .stats b { font-size: 12px; font-weight: 600; letter-spacing: -0.02em; }
+  .list { display: flex; flex-direction: column; border: 1px solid #2a2a2e; }
+  .row { display: grid; grid-template-columns: 62px 1fr auto 52px; align-items: center; gap: 6px; padding: 7px 8px; border-top: 1px solid #2a2a2e; }
+  .row:first-child { border-top: 0; }
+  .num { font-size: 7.5px; color: #a8a8ad; }
+  .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amt { font-weight: 600; }
+  .state { position: relative; height: 14px; }
+  .state em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 7px; border-radius: 3px; }
+  .p { background: rgb(255 122 51 / 0.14); color: #ff9a5c; }
+  .c { background: rgb(61 220 132 / 0.14); color: #5fe39a; opacity: 0; }
+  .toast { position: absolute; right: 10px; bottom: 10px; padding: 6px 8px; border-radius: 6px; background: #1e1e21; border: 1px solid #3a3a3f; font-size: 7.5px; opacity: 0; }
+
+  /* 8 s loop: new invoice slides in (numbered) → reminder → paid, VAT figure ticks */
+  .new { animation: lv-new 8s infinite; }
+  .new .p { animation: lv-due 8s infinite; }
+  .new .c { animation: lv-paid 8s infinite; }
+  .toast { animation: lv-toast 8s infinite; }
+  .vat, .pend { animation: lv-tick 8s infinite; }
+  @keyframes lv-new { 0% { opacity: 0; transform: translateY(-6px); background: transparent; } 8%, 92% { opacity: 1; transform: none; } 10%, 22% { background: rgb(242 242 240 / 0.06); } 30% { background: transparent; } 100% { opacity: 0; } }
+  @keyframes lv-due { 0%, 58% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  @keyframes lv-paid { 0%, 58% { opacity: 0; } 62%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes lv-toast { 0%, 34% { opacity: 0; transform: translateY(4px); } 38%, 54% { opacity: 1; transform: none; } 58%, 100% { opacity: 0; } }
+  @keyframes lv-tick { 0%, 60% { color: #f2f2f0; } 64% { color: #f5b800; } 72%, 100% { color: #f2f2f0; } }
+
+  figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--af-faint); text-align: center; }
+  .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+  .steps span { animation: lv-step 8s infinite; }
+  .steps span:nth-child(2) { animation-name: lv-step2; }
+  .steps span:nth-child(3) { animation-name: lv-step3; }
+  @keyframes lv-step { 0%, 32% { color: var(--af-text); } 34%, 100% { color: var(--af-faint); } }
+  @keyframes lv-step2 { 0%, 34% { color: var(--af-faint); } 36%, 58% { color: var(--af-text); } 60%, 100% { color: var(--af-faint); } }
+  @keyframes lv-step3 { 0%, 60% { color: var(--af-faint); } 62%, 96% { color: var(--af-text); } 100% { color: var(--af-faint); } }
+  .note { font-size: 10px; }
+  @media (max-width: 520px) { .screen { grid-template-columns: minmax(0, 1fr); aspect-ratio: auto; } aside { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .new, .new .p, .new .c, .toast, .vat, .pend, .steps span { animation: none; }
+    .new { opacity: 1; } .new .p { opacity: 0; } .new .c { opacity: 1; }
+  }
+</style>

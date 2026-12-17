@@ -1,0 +1,184 @@
+/* AF brand tokens — AF_BRAND/00_guia (4.3 dark, 4.4 light). Dark is the default;
+   light ("plano técnico") follows the system unless the visitor picks one ([data-theme]). */
+:root {
+  --af-bg: #0a0a0b;          /* ink */
+  --af-bg-rgb: 10 10 11;
+  --af-surface: #141416;     /* surface1 */
+  --af-surface-rgb: 20 20 22;
+  --af-surface-2: #1e1e21;   /* surface2 */
+  --af-border: #2a2a2e;      /* border-subtle */
+  --af-border-strong: #3a3a3f; /* steel: lines and guides */
+  --af-dot: #1e1e21;
+  --af-text: #f2f2f0;        /* bone */
+  --af-text-rgb: 242 242 240;
+  --af-muted: #a8a8ad;       /* text-secondary */
+  --af-faint: #8e8e94;       /* small labels, still AA */
+  --af-body: #c9c9cc;        /* long-form text */
+  --af-ghost: #1e1e21;       /* decorative big codes */
+  --af-accent: #f5b800;      /* tactical yellow: ONE active/main element per view */
+  --af-accent-text: #f5b800; /* accent as text (never yellow text on light) */
+  --af-on-accent: #0a0a0b;
+  --af-focus: #f5b800;
+  --af-danger-text: #ff8a8a;
+  --af-grid-rgb: 74 74 80;
+  --af-vignette: rgb(5 6 8 / 0.65);
+  /* 3D scene (read by src/scene/afScene.ts; it rebuilds on theme change) */
+  --af-scene-base: #0c0c0e;
+  --af-scene-line: #4a4a50;
+  --af-scene-label: #c9c9cc;
+  --af-scene-glow: #f2f2f0;
+  --af-scene-panel: #0b0b0d;
+  --af-scene-solid: #131315;
+  --af-scene-screen-text: rgba(201, 201, 204, 0.78);
+  --af-scene-ambient: #a8a8ad;
+  --af-emblem-bone: #f2f2f0;
+  --af-emblem-mass: #17171a;
+  --af-scene-shadow: 0.55;
+
+  --af-font-ui: 'Inter Variable', Inter, system-ui, sans-serif;
+  --af-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* shape: square corners with a 45° chamfer (brand 4.1); use the .cut utility */
+  --af-radius: 0;
+  --af-radius-sm: 0;
+  --af-chamfer: 8px;
+  --af-col: 600px;
+  --af-wide: 1180px;
+
+  color-scheme: dark;
+}
+
+/* light theme tokens, applied by the system preference or by the switch */
+:root[data-theme='light'] {
+  --af-bg: #f2f2f0;
+  --af-bg-rgb: 242 242 240;
+  --af-surface: #ffffff;
+  --af-surface-rgb: 255 255 255;
+  --af-surface-2: #e8e8e5;
+  --af-border: #d6d6d2;
+  --af-border-strong: #a9a9a4;
+  --af-dot: #dcdcd8;
+  --af-text: #0a0a0b;
+  --af-text-rgb: 10 10 11;
+  --af-muted: #4a4a50;
+  --af-faint: #5a5a60;
+  --af-body: #2a2a2e;
+  --af-ghost: #dcdcd8;
+  --af-accent-text: #7a5a00;
+  --af-focus: #0a0a0b;
+  --af-danger-text: #c0182b;
+  --af-grid-rgb: 120 120 116;
+  --af-vignette: rgb(214 214 210 / 0.55);
+  --af-scene-base: #ececE8;
+  --af-scene-line: #b4b4af;
+  --af-scene-label: #3a3a3f;
+  --af-scene-glow: #0a0a0b;
+  --af-scene-panel: #ffffff;
+  --af-scene-solid: #e2e2de;
+  --af-scene-screen-text: rgba(42, 42, 46, 0.85);
+  --af-scene-ambient: #ffffff;
+  --af-emblem-bone: #ffffff;
+  --af-emblem-mass: #0a0a0b;
+  --af-scene-shadow: 0.16;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--af-bg);
+  color: var(--af-text);
+  font-family: var(--af-font-ui);
+  font-feature-settings: 'cv11' 1, 'cv05' 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--af-accent-text); }
+:focus-visible { outline: 2px solid var(--af-focus); outline-offset: 3px; }
+
+/* Brand chamfer: top-left and bottom-right corners cut at 45°. clip-path cuts the box (and its
+   border), so two 1px gradient lines redraw the border along each diagonal. Set --cut for the size
+   and --cut-bd for the border colour; components use background-color (not the shorthand) to keep them. */
+.cut, .btn, .field {
+  --cut: var(--af-chamfer);
+  --cut-bd: var(--af-border);
+  --cut-d: calc(var(--cut) * 0.7071);
+  border-radius: 0;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background-image:
+    linear-gradient(135deg, transparent calc(var(--cut-d) - 1px), var(--cut-bd) calc(var(--cut-d) - 1px) var(--cut-d), transparent var(--cut-d)),
+    linear-gradient(315deg, transparent calc(var(--cut-d) - 1px), var(--cut-bd) calc(var(--cut-d) - 1px) var(--cut-d), transparent var(--cut-d));
+  background-origin: border-box;
+}
+/* outlines are clipped too: draw focus rings inside chamfered shapes */
+.cut:focus-visible, .btn:focus-visible { outline-offset: -4px; }
+
+img, svg, canvas { display: block; max-width: 100%; }
+input, textarea, select, button { font: inherit; color: inherit; }
+
+.mono { font-family: var(--af-font-mono); }
+.muted { color: var(--af-muted); }
+
+.col { width: 100%; max-width: var(--af-col); margin-inline: auto; }
+.wide { width: 100%; max-width: var(--af-wide); margin-inline: auto; }
+
+.h2 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.dots {
+  background-image: radial-gradient(var(--af-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.field {
+  --cut: 6px;
+  width: 100%;
+  background-color: var(--af-surface);
+  border: 1px solid var(--af-border);
+  padding: 12px 14px;
+  font-size: 16px;
+}
+.field:focus { --cut-bd: var(--af-focus); border-color: var(--af-focus); outline: none; box-shadow: inset 0 0 0 1px var(--af-focus); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 28px; border: 0;
+  --cut-bd: transparent;
+  background-color: var(--af-accent); color: var(--af-on-accent);
+  font-weight: 600; font-size: 15px; cursor: pointer;
+}
+.btn:hover { color: var(--af-on-accent); filter: brightness(1.08); }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.btn-ghost {
+  --cut-bd: var(--af-border-strong);
+  background-color: transparent; color: var(--af-text); border: 1px solid var(--af-border-strong);
+  font-weight: 400;
+}
+.btn-ghost:hover { color: var(--af-accent-text); filter: none; }
+
+/* Page transitions (cross-document View Transitions: Chrome/Edge 126+, Safari 18.2+; others navigate normally).
+   A project card's code and title morph into the case page header; the rest of the page dissolves with a blur. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* morphing elements: the old snapshot fades out early so the two texts don't double up */
+::view-transition-old(*.morph) { animation: af-vt-fade 0.3s ease both; }
+::view-transition-new(*.morph) { animation: af-vt-fade 0.35s 0.05s ease reverse both; }
+@keyframes af-vt-fade { to { opacity: 0; } }
+::view-transition-old(root) { animation: af-vt-out 0.35s ease both; }
+::view-transition-new(root) { animation: af-vt-in 0.5s 0.1s ease both; }
+@keyframes af-vt-out { to { opacity: 0; filter: blur(8px); transform: scale(0.985); } }
+@keyframes af-vt-in { from { opacity: 0; filter: blur(8px); transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

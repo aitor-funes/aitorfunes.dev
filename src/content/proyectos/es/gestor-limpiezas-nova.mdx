@@ -1,0 +1,71 @@
+---
+code: AF-C03
+title: Gestor financiero de Limpiezas Nova
+client: Limpiezas Nova (Adra)
+env: App instalable en móvil y ordenador
+visual: ledger
+status: en producción
+year: "2026"
+stack: [React, TypeScript, Supabase, PWA, PDF]
+summary: "La facturación de una empresa de limpieza en una sola app: clientes, presupuestos y facturas en PDF, gastos, calendario e IVA por trimestres."
+cover: ../../../assets/proyectos/gestor-limpiezas-nova/cover.png
+coverAlt: "Recreación del gestor en portátil y móvil, con datos ficticios: resumen del trimestre, facturas y aviso de cobro"
+brief:
+  - "Muchas facturas cada trimestre: numerarlas a mano, recordar los cobros y no saber el IVA hasta el final."
+  - "Una app propia que hace facturas y presupuestos en PDF, avisa de los cobros y calcula el IVA del trimestre."
+  - "Limpiezas Nova factura, cobra y cierra cada trimestre desde un solo sitio."
+span: 2
+size: tall
+placeholder: false
+order: 3
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Stats from '../../../components/case/Stats.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problema">
+Una empresa de limpieza de Adra que trabaja sobre todo para comunidades de propietarios emite decenas de facturas cada trimestre. Sin una herramienta propia, eso significa numerar a mano, perseguir cobros de memoria y llegar al cierre de cada trimestre sin saber cuánto IVA toca pagar.
+</Chapter>
+
+<Chapter n="02" title="La idea">
+<Quote>Que el negocio emita, cobre y cierre el trimestre desde un solo sitio.</Quote>
+
+Una aplicación propia, con su base de datos de clientes, que hace sola lo repetitivo: numerar, calcular totales, generar el PDF, recordar los cobros y preparar el resumen para el gestor.
+
+<Stats items={[['7', 'módulos'], ['3 días', 'de aviso antes de cada vencimiento'], ['303', 'IVA trimestral calculado']]} />
+</Chapter>
+
+<Chapter n="03" title="Cómo funciona">
+<Pipeline
+  label="Flujo del gestor financiero"
+  steps={[['Presupuesto', 'se acepta'], ['Factura', 'número automático'], ['PDF', 'listo para enviar'], ['Cobro', 'aviso push'], ['Trimestre', 'IVA e IRPF']]}
+  core={1}
+  note="Base de datos con acceso solo para usuarios autorizados · app instalable desde el navegador"
+/>
+
+- **Clientes:** base de datos propia con los datos de facturación de cada cliente.
+- **Presupuestos y facturas:** las líneas, los totales y el IVA se calculan solos; un presupuesto aceptado se convierte en factura y ambos salen en PDF.
+- **Gastos:** cada gasto guarda su proveedor, categoría e IVA soportado, y marca si es deducible.
+- **Trimestres:** liquidación de IVA del Modelo 303 (repercutido menos soportado), retenciones de IRPF y un rendimiento neto orientativo para el pago fraccionado. Avisa de las facturas que entran en el IVA aunque aún no se hayan cobrado.
+- **Calendario:** servicios, reuniones y recordatorios junto a los vencimientos de las facturas.
+- **Avisos y copias:** una notificación diaria avisa de los cobros que vencen en los próximos tres días, y un botón descarga una copia de seguridad de todos los datos.
+</Chapter>
+
+<Chapter n="04" title="Decisiones clave">
+<Decisions items={[
+  ['La numeración la pone la base de datos', 'Cada factura y presupuesto recibe su número correlativo por serie en el servidor, y no se puede cambiar después. Sin duplicados ni huecos, que es lo que exige una facturación correcta.'],
+  ['La seguridad vive en la base de datos', 'Las reglas de acceso están en Postgres (Row Level Security): solo los usuarios autorizados leen o escriben, aunque alguien consiga la clave pública de la app.'],
+  ['App instalable en lugar de nativa', 'Es una PWA: se instala en el móvil y en el ordenador desde el navegador, sin tiendas de aplicaciones, y puede enviar avisos de cobro.'],
+  ['El IVA se cuenta al emitir, no al cobrar', 'El trimestre incluye las facturas pendientes y lo advierte en pantalla, para que la cifra del 303 no sea una sorpresa.'],
+  ['Los datos son del negocio', 'Además de la nube, cualquier usuario puede descargar una copia de seguridad completa en un archivo con un solo botón.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): capturas con datos de prueba (nunca las reales) y, si el cliente lo permite, una frase suya */}
+
+<Chapter n="05" title="Resultado">
+Limpiezas Nova lo usa para su facturación diaria, el seguimiento de cobros y el cierre de cada trimestre con su gestor. La interfaz sigue mi sistema de marca AF-01.
+</Chapter>

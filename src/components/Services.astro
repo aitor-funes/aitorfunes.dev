@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import { services } from '../services';
+import { getLang, path, splitId, ui } from '../i18n';
+
+const lang = getLang(Astro);
+const t = ui[lang].services;
+const proyectos = await getCollection('proyectos', ({ id, data }) => !data.placeholder && !data.hidden && splitId(id).lang === lang);
+const byId = new Map(proyectos.map((p) => [splitId(p.id).slug, p.data]));
+---
+<section id="servicios" class="services wide">
+  <h2 class="h2" data-reveal>{t.title}</h2>
+  <div class="row">
+    <p class="claim" data-reveal>{t.claim}</p>
+    <ul class="areas">
+      {services.map((s) => (
+        <li class="cut" data-reveal>
+          <span class="mono code">{s.code.slice(2)}</span>
+          <h3>{t.items[s.code] ?? s.label}</h3>
+          <p class="desc">{t.desc[s.code]}</p>
+          <div class="proofs">
+            <span class="k mono">{t.proof}</span>
+            {s.cases.filter((c) => byId.has(c)).map((c) => (
+              <a class="proof" href={path(lang, { kind: 'case', slug: c })}>
+                <span class="t">{byId.get(c)!.title}</span>
+                <span class="arr" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services { display: flex; flex-direction: column; gap: 40px; }
+  .services .h2 { text-align: center; }
+  .row { display: flex; flex-wrap: wrap; gap: 48px; border-top: 1px solid var(--af-border); padding-top: 48px; }
+  .claim { flex: 1 1 280px; margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+  .areas { flex: 2 1 480px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .areas li {
+    --cut: 12px; background-color: var(--af-surface); border: 1px solid var(--af-border);
+    padding: 22px 24px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .code { font-size: 11px; color: var(--af-muted); }
+  .desc { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--af-muted); }
+  .proofs { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--af-border); display: flex; flex-direction: column; gap: 2px; }
+  .proofs .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--af-faint); margin-bottom: 4px; }
+  h3 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--af-text); line-height: 1.35; }
+  .proof { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--af-body); }
+  .proof .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proof .arr { transition: transform 0.2s; color: var(--af-muted); }
+  .proof:hover { color: var(--af-text); }
+  .proof:hover .arr { transform: translateX(4px); }
+  @media (max-width: 640px) {
+    .row { gap: 24px; padding-top: 24px; }
+    .claim { font-size: 18px; }
+    .areas { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .areas li { padding: 18px 20px; }
+  }
+</style>

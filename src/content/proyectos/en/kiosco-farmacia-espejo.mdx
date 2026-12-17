@@ -1,0 +1,63 @@
+---
+code: AF-C01
+title: Farmacia Espejo touch kiosk
+client: Farmacia Espejo
+env: Touch screen in the pharmacy
+visual: kiosk
+status: en producción
+year: "2026"
+stack: [HTML, CSS, JavaScript, Kiosk mode, Touch screen]
+summary: An advertising carousel turned into a touch kiosk for sales and loyalty, in use at the pharmacy.
+cover: ../../../assets/proyectos/kiosco-farmacia-espejo/cover.png
+coverAlt: "Standing touch kiosk showing the Farmacia Espejo welcome screen: an offer, the loyalty card and a start button"
+brief:
+  - "The pharmacy wanted a screen with looping ads: people glance at it for a few seconds and that is it."
+  - "I turned it into a touch kiosk where customers browse offers and products while they wait."
+  - "It is installed at Farmacia Espejo and customers use it every day."
+span: 1
+size: tall
+placeholder: false
+order: 1
+---
+
+import Chapter from '../../../components/case/Chapter.astro';
+import Quote from '../../../components/case/Quote.astro';
+import Decisions from '../../../components/case/Decisions.astro';
+import Pipeline from '../../../components/Pipeline.astro';
+
+<Chapter n="01" title="Problem" id="problem">
+The pharmacy wanted a touch screen to show advertising on a loop. A carousel gets a few seconds of attention and is forgotten: it does not sell, it does not respond to anything and it gives no reason to come back.
+</Chapter>
+
+<Chapter n="02" title="Proposal" id="proposal">
+I presented a different idea for the same screen.
+
+<Quote>From poster to point of sale: a screen customers can touch.</Quote>
+
+Customers browse products and promotions and discover what the pharmacy offers while they wait. The screen stops being a poster and becomes a point of sale and loyalty.
+</Chapter>
+
+<Chapter n="03" title="How it works" id="how-it-works">
+<Pipeline
+  label="How the kiosk works"
+  steps={[['Idle', 'promotions on a loop'], ['Touch', 'the customer steps in'], ['Browse', 'products and offers'], ['Action', 'sale or loyalty'], ['Return', 'idle when nobody uses it']]}
+  core={3}
+  note="Full-screen web app in the browser, in kiosk mode"
+/>
+
+It is a web application (HTML, CSS and JavaScript) running full screen in kiosk mode: no browser bars, no way to leave the app, and an automatic return to the idle screen when nobody is using it.
+</Chapter>
+
+<Chapter n="04" title="Key decisions" id="key-decisions">
+<Decisions items={[
+  ['Web instead of a native app', 'It updates without touching the device and runs on any screen with a browser. A native app would have tied the project to specific hardware.'],
+  ['Idle is still advertising', "The pharmacy's original idea is not lost: the carousel is now the kiosk's waiting screen."],
+  ['Designed to be touched at a counter', 'Large targets, few steps and short texts, for someone standing up and in a hurry.'],
+]} />
+</Chapter>
+
+{/* TODO(Aitor): add 1–2 photos of the kiosk at the pharmacy (public/proyectos/kiosco-*.jpg) and, if you have it, a usage figure */}
+
+<Chapter n="05" title="Result" id="result">
+The kiosk is installed at Farmacia Espejo and its customers use it.
+</Chapter>

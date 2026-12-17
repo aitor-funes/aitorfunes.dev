@@ -1,0 +1,41 @@
+---
+/**
+ * Real screenshots for a case study, optimised by Astro (WebP, responsive widths, lazy).
+ * <Gallery items={[{ src, alt, caption, wide }]} />  ·  `wide` spans both columns.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Item { src: ImageMetadata; alt: string; caption?: string; wide?: boolean; pixel?: boolean }
+interface Props { items: Item[]; label?: string }
+const { items, label } = Astro.props;
+---
+<div class="gallery" role="group" aria-label={label}>
+  {items.map((it) => (
+    <figure class:list={['shot', { wide: it.wide }]} data-reveal>
+      <div class="frame cut">
+        <Image
+          src={it.src}
+          alt={it.alt}
+          widths={[480, 800, 1200]}
+          sizes={it.wide ? '(max-width: 760px) 92vw, 700px' : '(max-width: 760px) 92vw, 340px'}
+          format="webp"
+          quality={86}
+          class:list={[{ pixel: it.pixel }]}
+        />
+      </div>
+      {it.caption && <figcaption class="mono">{it.caption}</figcaption>}
+    </figure>
+  ))}
+</div>
+
+<style>
+  .gallery { margin: 28px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+  .shot { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .shot.wide { grid-column: 1 / -1; }
+  .frame { --cut: 10px; border: 1px solid var(--af-border); background-color: #12100e; display: grid; place-items: center; padding: 10px; }
+  .frame :global(img) { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; }
+  .frame :global(img.pixel) { image-rendering: pixelated; }
+  figcaption { font-size: 12px; line-height: 1.5; color: var(--af-faint); }
+  @media (max-width: 760px) { .gallery { grid-template-columns: minmax(0, 1fr); } }
+</style>
