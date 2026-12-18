@@ -23,11 +23,12 @@ const t = ui[getLang(Astro)].hero;
       <a class="btn btn-ghost cut" href="#contacto">{t.work}</a>
     </div>
   </div>
-  <span class="hint mono" data-drag-hint><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h12M2 8l3-3M2 8l3 3M14 8l-3-3M14 8l-3 3" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>{t.drag}</span>
+  <span class="hint mono" data-drag-hint><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h12M2 8l3-3M2 8l3 3M14 8l-3-3M14 8l-3 3" fill="none" stroke="currentColor" stroke-width="1.4" /></svg><span class="fine">{t.drag}</span><span class="touch">{t.tap}</span></span>
 </header>
 
 <style>
-  .stage { position: fixed; inset: 0; z-index: -1; background: var(--af-bg); }
+  /* sized to the large viewport: the phone toolbar sliding in and out doesn't resize the 3D scene */
+  .stage { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; background: var(--af-bg); }
   .scene { width: 100%; height: 100%; opacity: 0; }
   :global(html.webgl) .scene { animation: scene-in 1.2s ease both; }
   @keyframes scene-in { from { filter: blur(12px); } to { filter: none; } }
@@ -43,8 +44,11 @@ const t = ui[getLang(Astro)].hero;
     position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at 50% 45%, transparent 45%, var(--af-vignette) 100%);
   }
-  /* the hero is the 3D emblem's drag surface: vertical swipes still scroll the page */
-  .hero { position: relative; height: 100svh; min-height: 600px; touch-action: pan-y; cursor: grab; user-select: none; }
+  /* with a mouse the hero is the 3D emblem's drag surface; on touch it scrolls normally (tap turns the emblem) */
+  .hero { position: relative; height: 100svh; min-height: 600px; user-select: none; }
+  @media (pointer: fine) { .hero { cursor: grab; } }
+  .hint .touch { display: none; }
+  @media (pointer: coarse) { .hint .fine { display: none; } .hint .touch { display: inline; } .hint svg { display: none; } }
   :global(html.dragging) .hero { cursor: grabbing; }
   .copy {
     position: absolute; left: clamp(24px, 3vw, 40px); bottom: clamp(32px, 4vw, 44px); right: clamp(24px, 3vw, 40px);

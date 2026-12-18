@@ -48,7 +48,7 @@ const byId = new Map(proyectos.map((p) => [splitId(p.id).slug, p.data]));
   .proofs { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--af-border); display: flex; flex-direction: column; gap: 2px; }
   .proofs .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--af-faint); margin-bottom: 4px; }
   h3 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--af-text); line-height: 1.35; }
-  .proof { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--af-body); }
+  .proof { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; min-height: 40px; font-size: 14px; color: var(--af-body); }
   .proof .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .proof .arr { transition: transform 0.2s; color: var(--af-muted); }
   .proof:hover { color: var(--af-text); }

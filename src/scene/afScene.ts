@@ -104,7 +104,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
   }
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const lowPower = coarse || (navigator.hardwareConcurrency ?? 8) <= 4;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : lowPower ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -149,8 +149,17 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
   const spin = { x: 0, y: 0, vx: 0, vy: 0, dragging: false, px: 0, py: 0, id: -1 };
   const born = performance.now();
   const hero = document.querySelector<HTMLElement>('[data-hero]');
+  // Touch: the hero is mostly where the thumb scrolls, so no dragging there (it fought the
+  // page scroll). A tap on the emblem gives it a turn instead.
+  const tap = { x: 0, y: 0, t: 0, id: -1 };
+  let burst = 0;
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || (e.target as Element).closest('a, button, input, textarea')) return;
+    if ((e.target as Element).closest('a, button, input, textarea')) return;
+    if (e.pointerType === 'touch') {
+      tap.x = e.clientX; tap.y = e.clientY; tap.t = performance.now(); tap.id = e.pointerId;
+      return;
+    }
+    if (e.button !== 0) return;
     spin.dragging = true;
     spin.id = e.pointerId;
     spin.px = e.clientX;
@@ -173,6 +182,18 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
   const YAW_MAX = 0.85, PITCH_MAX = 0.45;
   const soft = (v: number, m: number) => m * Math.tanh(v / m);
   const onUp = (e: PointerEvent) => {
+    if (e.pointerType === 'touch' && e.pointerId === tap.id) {
+      tap.id = -1;
+      const still = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12 && performance.now() - tap.t < 400;
+      if (e.type === 'pointerup' && still && window.scrollY < window.innerHeight * 0.5) {
+        const dir = e.clientX < window.innerWidth / 2 ? -1 : 1;
+        spin.vy = 0.11 * dir;
+        spin.vx = -0.04;
+        burst = 1;
+        document.documentElement.classList.add('dragged');
+      }
+      return;
+    }
     if (e.pointerId !== spin.id) return;
     spin.dragging = false;
     document.documentElement.classList.remove('dragging');
@@ -286,8 +307,10 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
   const timer = new THREE.Timer();
 
   const resize = () => {
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
+    const nw = canvas.clientWidth, nh = canvas.clientHeight;
+    if (nw === w && nh === h) { measure(); return; } // e.g. the phone toolbar moved: nothing to redraw
+    w = nw;
+    h = nh;
     renderer.setSize(w, h, false);
     const aspect = w / h;
     const size = aspect < 0.8 ? 13 : aspect < 1.3 ? 11.5 : 10; // world units visible vertically
@@ -307,14 +330,11 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
     ray.setFromCamera(new THREE.Vector2(pointer.tx, -pointer.ty), camera);
     if (ray.ray.intersectPlane(plane, hit)) glowTarget.set(hit.x, hit.z);
   };
-  const onMove = (e: PointerEvent) => onPointer(e.clientX, e.clientY);
-  const onTouch = (e: TouchEvent) => {
-    const t = e.touches[0];
-    if (t) onPointer(t.clientX, t.clientY);
-  };
+  // The finger is scrolling, not aiming: following it tilted the whole scene up and down
+  // while scrolling on phones. Only a mouse or pen steers the parallax.
+  const onMove = (e: PointerEvent) => { if (e.pointerType !== 'touch') onPointer(e.clientX, e.clientY); };
   const onLeave = () => { pointer.inside = false; pointer.tx = 0; pointer.ty = 0; };
   window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('touchmove', onTouch, { passive: true });
   document.addEventListener('pointerleave', onLeave);
 
   // ---------- render loop ----------
@@ -329,7 +349,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
 
     const ease = opts.reducedMotion ? 1 : 0.07;
     const camMoving = (Object.keys(goal) as (keyof typeof goal)[]).some((k) => Math.abs(goal[k] - cam[k]) > 0.002);
-    const pointerMoving = Math.abs(pointer.tx - pointer.x) > 0.002 || Math.abs(pointer.ty - pointer.y) > 0.002 || spin.dragging;
+    const pointerMoving = Math.abs(pointer.tx - pointer.x) > 0.002 || Math.abs(pointer.ty - pointer.y) > 0.002 || spin.dragging || Math.abs(spin.y) > 0.002 || Math.abs(spin.x) > 0.002 || burst > 0.01;
     const inHero = window.scrollY < window.innerHeight * 0.95;
     const zoneId = ZONES[zoneIndex].id;
     const animatedZone = zoneId === 'contacto' || zoneId === 'sobre';
@@ -410,7 +430,8 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
       if (!opts.reducedMotion) {
         // how far it is from facing the camera (0 front … 1 edge-on)
         const off = Math.min(1, Math.abs(yaw) / YAW_MAX + Math.abs(pitch) / PITCH_MAX * 0.6);
-        const goalE = EXPLODE_REST + off * 0.85 + (spin.dragging ? 0.12 : 0) + smooth(0.02, 0.3, heroP) * 1.1;
+        burst *= Math.pow(0.95, f60);
+        const goalE = EXPLODE_REST + off * 0.85 + burst * 0.5 + (spin.dragging ? 0.12 : 0) + smooth(0.02, 0.3, heroP) * 1.1;
         explode += (goalE - explode) * (now - born < 2200 ? 0.04 : 0.1);
       }
       emblem.setExplode(explode);
@@ -468,8 +489,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { reducedMotion: boo
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       hero?.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('touchmove', onTouch);
-      document.removeEventListener('pointerleave', onLeave);
+            document.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       renderer.dispose();
       pmrem.dispose();

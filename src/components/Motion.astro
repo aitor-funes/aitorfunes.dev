@@ -10,7 +10,8 @@
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // filter: blur on many layers is costly on phones: fade + slide only there
-  const useBlur = !window.matchMedia('(pointer: coarse)').matches;
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const useBlur = !touch;
   const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
   const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
   const last = new WeakMap<HTMLElement, number>();
@@ -33,17 +34,24 @@
         : mode === 'out'
           ? clamp((vh * 0.1 - ce) / (vh * 0.14)) // sticky blocks sit high: leave them sharp until they really leave
           : clamp((vh * 0.16 - ce) / (vh * 0.18));
-      const k = Math.max(enter, exit);
+      // on phones content doesn't fade away at the top while you read: only the hero copy does
+      const k = touch && !exitOnly ? enter : Math.max(enter, exit);
       const q = Math.round(k * 100) / 100;
       if (last.get(el) === q) continue;
       last.set(el, q);
       if (useBlur) el.style.filter = q > 0.01 ? `blur(${(q * 12).toFixed(1)}px)` : '';
       el.style.opacity = String(1 - q * 0.95);
-      el.style.transform = `translate3d(0, ${(enter * 28 - exit * 12).toFixed(1)}px, 0)`;
+      el.style.transform = `translate3d(0, ${(enter * (touch ? 16 : 28) - (touch && !exitOnly ? 0 : exit * 12)).toFixed(1)}px, 0)`;
     }
   };
 
-  if (!reduced) {
+  if (!reduced && touch) {
+    // phones: native scrolling (momentum, rubber band) feels right; smoothing it only fights the thumb
+    document.documentElement.classList.add('native-scroll');
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  } else if (!reduced) {
     const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: 0 } });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis; // used by the terminal's navigation commands
     const raf = (time: number) => {
@@ -61,6 +69,7 @@
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-stopped { overflow: hidden; }
+  html.native-scroll { scroll-behavior: smooth; }
   [data-reveal] { will-change: filter, opacity, transform; }
   @media (pointer: coarse) { [data-reveal] { will-change: opacity, transform; } }
   @media (prefers-reduced-motion: reduce) { [data-reveal] { will-change: auto; } }

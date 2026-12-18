@@ -49,7 +49,7 @@ export const ui = {
     switchTo: 'EN',
     switchLabel: 'Read in English',
     theme: { toLight: 'Cambiar a tema claro', toDark: 'Cambiar a tema oscuro' },
-    hero: { kicker: 'Aitor Funes · portfolio', title: ['Webs, apps y sistemas', 'a medida.'], sub: 'Soy Aitor. Diseño y construyo cosas que funcionan de verdad: para negocios de mi zona y por mi cuenta.', cta: 'Ver proyectos', work: 'Hablemos', drag: 'Arrastra el logo para girarlo' },
+    hero: { kicker: 'Aitor Funes · portfolio', title: ['Webs, apps y sistemas', 'a medida.'], sub: 'Soy Aitor. Diseño y construyo cosas que funcionan de verdad: para negocios de mi zona y por mi cuenta.', cta: 'Ver proyectos', work: 'Hablemos', drag: 'Arrastra el logo para girarlo', tap: 'Toca el logo' },
     about: {
       heading: 'Sobre mí',
       file: 'sobre-mi.txt',
@@ -112,7 +112,7 @@ export const ui = {
       links: 'Enlaces', privacy: 'Privacidad', made: 'Diseñado y construido por Aitor Funes',
     },
     case: {
-      back: '← Trabajo', spec: { client: 'Cliente', year: 'Año', status: 'Estado', env: 'Funciona en' },
+      back: '← Todos los proyectos', spec: { client: 'Cliente', year: 'Año', status: 'Estado', env: 'Funciona en' },
       chapters: 'Capítulos', next: 'Siguiente proyecto', related: 'Servicios relacionados',
       briefLabel: 'En resumen', brief: ['El problema', 'Lo que hice', 'El resultado'],
       cta: '¿Tienes algo parecido entre manos?', ctaBtn: 'Cuéntamelo', demo: 'Ver demo', repo: 'Repositorio',
@@ -146,7 +146,7 @@ export const ui = {
     switchTo: 'ES',
     switchLabel: 'Leer en español',
     theme: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
-    hero: { kicker: 'Aitor Funes · portfolio', title: ['Websites, apps and systems', 'made to measure.'], sub: "I'm Aitor. I design and build things that actually work: for local businesses and on my own.", cta: 'See projects', work: "Let's talk", drag: 'Drag the logo to turn it' },
+    hero: { kicker: 'Aitor Funes · portfolio', title: ['Websites, apps and systems', 'made to measure.'], sub: "I'm Aitor. I design and build things that actually work: for local businesses and on my own.", cta: 'See projects', work: "Let's talk", drag: 'Drag the logo to turn it', tap: 'Tap the logo' },
     about: {
       heading: 'About',
       file: 'about.txt',
@@ -209,7 +209,7 @@ export const ui = {
       links: 'Links', privacy: 'Privacy', made: 'Designed and built by Aitor Funes',
     },
     case: {
-      back: '← Work', spec: { client: 'Client', year: 'Year', status: 'Status', env: 'Runs on' },
+      back: '← All projects', spec: { client: 'Client', year: 'Year', status: 'Status', env: 'Runs on' },
       chapters: 'Chapters', next: 'Next project', related: 'Related services',
       briefLabel: 'In short', brief: ['The problem', 'What I did', 'The result'],
       cta: 'Working on something similar?', ctaBtn: 'Tell me about it', demo: 'View demo', repo: 'Repository',

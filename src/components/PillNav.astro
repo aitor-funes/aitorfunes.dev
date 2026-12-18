@@ -63,10 +63,15 @@ const links = [
     .pill [data-nav='inicio'] { display: none; } /* the logo already goes home */
     .pill a { padding: 10px 7px; }
   }
-  @media (max-width: 380px) {
+  @media (max-width: 420px) {
     .pill [data-nav='sobre'] { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .pill a { transition: none; } }
+  @media (pointer: coarse) {
+    .pill a, .pill button { min-height: 44px; display: inline-flex; align-items: center; }
+    /* a live blur behind a fixed bar is repainted on every scroll frame: costly on phones */
+    .pill { background-color: rgb(var(--af-surface-rgb) / 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
 </style>
 
 <script>

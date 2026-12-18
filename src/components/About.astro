@@ -111,6 +111,8 @@ const projects = (await getCollection('proyectos', ({ id, data }) => !data.hidde
     .input, .prompt { font-size: 16px; } /* 16px avoids iOS zoom on focus */
   }
   @media (max-height: 700px) { .about-wrap { height: auto; margin-bottom: 0; } .about { position: static; } }
+  /* phones: no pinned block (the page seemed to stop under the thumb) and no wait for the text */
+  @media (pointer: coarse) { .about-wrap { height: auto; margin-bottom: 0; } .about { position: static; } }
 </style>
 
 <script>
@@ -154,6 +156,9 @@ const projects = (await getCollection('proyectos', ({ id, data }) => !data.hidde
 
   const root = document.querySelector<HTMLElement>('[data-terminal]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // on touch screens the about text is there straight away: typing it while the thumb scrolls
+  // left an empty box that people scrolled past
+  const instantFirst = reduced || window.matchMedia('(pointer: coarse)').matches;
 
   if (root) {
     document.documentElement.classList.add('term-js');
@@ -429,10 +434,17 @@ const projects = (await getCollection('proyectos', ({ id, data }) => !data.hidde
     };
     const measure = () => { minH = screen.offsetHeight; };
     measure();
-    window.addEventListener('resize', () => { if (current === ABOUT) { screen.style.minHeight = ''; measure(); } });
+    // only a real width change re-measures: the phone toolbar sliding fires resize too, and
+    // re-measuring then changed the box height mid-scroll (the page jumped)
+    let lastW = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      if (current === ABOUT) { screen.style.minHeight = ''; measure(); }
+    });
     renderHints();
 
-    if (reduced) {
+    if (instantFirst) {
       done();
       mirror();
     } else {

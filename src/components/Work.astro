@@ -42,6 +42,8 @@ const proyectos = (await getCollection('proyectos', ({ id, data }) => !data.hidd
   .intro { display: flex; flex-direction: column; gap: 16px; text-align: center; }
   .intro p { margin: 0; font-size: 17px; line-height: 1.6; }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  /* phones: no live blur behind the cards (it was redone on every scroll frame over the 3D scene) */
+  @media (pointer: coarse) { .card { backdrop-filter: none !important; background-color: rgb(var(--af-surface-rgb) / 0.95) !important; } }
   .card {
     backdrop-filter: blur(6px);
     position: relative; overflow: hidden; display: block;
